@@ -9,7 +9,9 @@ import type { ApplyNoticeContent } from "@ui/applyNotice";
 import { Footer } from "@ui/components/Footer";
 import { EmptyState } from "@ui/components/EmptyState";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
+import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
+import { useAutosave } from "@ui/useAutosave";
 import { generateExampleJSON } from "@core/constants";
 import type { ExampleOptions } from "@core/constants";
 import { countTokens } from "@core/tokenUtils";
@@ -19,6 +21,8 @@ import { sendToPlugin, onPluginMessage } from "@ui/messaging";
 import type { ApplyStatus } from "@core/messages";
 
 const APPLIED_MESSAGE = 'Applied to Variables';
+const LOAD_ERROR_MESSAGE = 'Your saved JSON could not be opened. The next change you make here will replace it.';
+const SAVE_ERROR_MESSAGE = 'Your latest changes are not saved. Copy the JSON to keep it.';
 
 function App() {
 	const [jsonText, setJsonText] = useState<string>("");
@@ -30,6 +34,8 @@ function App() {
 	const [toastState, setToastState] = useState<{ message: string; id: number } | null>(null);
 	const [isDocsDropdownOpen, setIsDocsDropdownOpen] = useState(false);
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
+	const [storageError, setStorageError] = useState<string | null>(null);
+	const autosave = useAutosave(jsonText, handleAutosave);
 
 	function showToast(message: string): void {
 		setToastState({ message, id: Date.now() });
@@ -41,10 +47,15 @@ function App() {
 			switch (msg.type) {
 				case 'LOAD_JSON':
 					if (msg.saved) {
+						autosave.textLoaded(msg.saved.jsonText);
 						setJsonText(msg.saved.jsonText);
-						updateStats(msg.saved.json);
+						if (msg.saved.json) updateStats(msg.saved.json);
 						setShowEmptyState(false);
 					}
+					break;
+
+				case 'LOAD_ERROR':
+					setStorageError(LOAD_ERROR_MESSAGE);
 					break;
 
 				case 'IMPORT_SUCCESS':
@@ -70,13 +81,9 @@ function App() {
 					setApplyNotice(null);
 					break;
 
-				case 'SAVE_SUCCESS':
-					setErrors([]);
-					showToast('Saved');
-					break;
-
 				case 'SAVE_ERROR':
-					setErrors([{ collection: 'save', token: '', errorType: 'schema', message: msg.error }]);
+					autosave.saveFailed();
+					setStorageError(SAVE_ERROR_MESSAGE);
 					break;
 
 				case 'STARTUP_INFO':
@@ -170,19 +177,9 @@ function App() {
 		}
 	}
 
-	function handleSave(): void {
-		try {
-			// Parsed only to report a syntax error here; the plugin stores the text as written.
-			JSON.parse(jsonText);
-			sendToPlugin({ type: 'SAVE_JSON', jsonText });
-		} catch (err) {
-			setErrors([{
-				collection: 'json',
-				token: '',
-				errorType: 'syntax',
-				message: `Cannot save: ${err instanceof Error ? err.message : String(err)}`
-			}]);
-		}
+	function handleAutosave(text: string): void {
+		setStorageError(null);
+		sendToPlugin({ type: 'SAVE_JSON', jsonText: text });
 	}
 
 	if (showEmptyState) {
@@ -210,6 +207,12 @@ function App() {
 				</div>
 			)}
 
+			{storageError && (
+				<div class="flex-shrink-0">
+					<StorageErrorBanner message={storageError} />
+				</div>
+			)}
+
 			{applyNotice && (
 				<div class="flex-shrink-0">
 					<ApplyNotice notice={applyNotice} onDismiss={() => setApplyNotice(null)} />
@@ -219,7 +222,6 @@ function App() {
 			<Toolbar
 				onImport={handleImport}
 				onApply={handleApply}
-				onSave={handleSave}
 				hasErrors={errors.length > 0}
 				isEmpty={jsonText.trim() === ''}
 				applyStatus={applyStatus}

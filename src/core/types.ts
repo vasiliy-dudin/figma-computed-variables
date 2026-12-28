@@ -78,10 +78,11 @@ export const TokenJSONSchema = z.record(z.string(), TokenGroupSchema);
 
 export type TokenJSON = z.infer<typeof TokenJSONSchema>;
 
-// Token JSON restored from storage. jsonText is the text exactly as the user saved it,
+// Token JSON restored from storage. jsonText is the text exactly as the user left it,
 // which json loses for integer-like keys ("100" is always listed before "base").
+// json is null when the text is not valid token JSON: autosave stores unfinished edits too.
 export interface SavedTokens {
-	json: TokenJSON;
+	json: TokenJSON | null;
 	jsonText: string;
 }
 

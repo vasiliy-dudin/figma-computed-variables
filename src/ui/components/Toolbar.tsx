@@ -6,7 +6,6 @@ import type { ApplyStatus } from '@core/messages';
 interface ToolbarProps {
 	onImport: () => void;
 	onApply: () => void;
-	onSave: () => void;
 	hasErrors: boolean;
 	isEmpty: boolean;
 	applyStatus: ApplyStatus;
@@ -18,7 +17,6 @@ interface ToolbarProps {
 export function Toolbar({
 	onImport,
 	onApply,
-	onSave,
 	hasErrors,
 	isEmpty,
 	applyStatus,
@@ -54,7 +52,6 @@ export function Toolbar({
 				</div>
 			</div>
 			<div class="layout-row">
-				<Button onClick={onSave} disabled={hasErrors} secondary>Save</Button>
 				<Button onClick={onApply} disabled={hasErrors || applyStatus === 'running'}>
 					{applyStatus === 'queued' ? 'Apply queued…' : applyStatus === 'running' ? 'Applying…' : 'Apply to Variables'}
 				</Button>

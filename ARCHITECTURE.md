@@ -42,10 +42,13 @@ src/
 │   ├── index.html        # UI entry point
 │   ├── app.network.tsx   # Networker configuration
 │   ├── ui.ts             # UI initialization
+│   ├── autosave.ts       # When the editor text is saved (delay, retry after a failure)
+│   ├── useAutosave.ts    # Connects autosave.ts to the editor text and window focus
 │   └── components/       # Preact components
 │       ├── JsonEditor.tsx
 │       ├── Toolbar.tsx
 │       ├── ErrorDisplay.tsx
+│       ├── StorageErrorBanner.tsx
 │       └── StatusBar.tsx
 │
 ├── core/                 # Shared logic (used by both)
@@ -83,8 +86,7 @@ UI                          Plugin
 ├─ APPLY_TO_VARIABLES ─────>│
 │<──────────── APPLY_SUCCESS┤ (or APPLY_ERROR)
 │                           │
-├─ SAVE_JSON ──────────────>│
-│<────────────── SAVE_SUCCESS┤
+├─ SAVE_JSON ──────────────>│ (autosave; answered only by SAVE_ERROR)
 │                           │
 │<────────────── LOAD_JSON ──┤ (on plugin startup)
 ```
@@ -94,16 +96,16 @@ UI                          Plugin
 **UI → Plugin:**
 - `IMPORT_VARIABLES` — read all Figma variables
 - `APPLY_TO_VARIABLES` — write the editor text to Figma
-- `SAVE_JSON` — persist the editor text to clientStorage, as written
+- `SAVE_JSON` — persist the editor text to clientStorage, as written, valid or not
 
 **Plugin → UI:**
 - `IMPORT_SUCCESS` — imported TokenJSON, and its text in Figma's order
 - `IMPORT_ERROR` — import failed
 - `APPLY_SUCCESS` — variables updated
 - `APPLY_ERROR` — validation errors
-- `SAVE_SUCCESS` — storage updated
 - `SAVE_ERROR` — storage failed
-- `LOAD_JSON` — restored from storage: the saved text and its TokenJSON
+- `LOAD_JSON` — restored from storage: the saved text and its TokenJSON (`null` if the text is not valid token JSON)
+- `LOAD_ERROR` — the stored entry could not be read
 
 ## Data Model
 
@@ -229,7 +231,7 @@ otherwise, or if that write fails → resolver.resolveToken()
 ### When Validation Runs
 
 - **UI:** On every JSON edit (real-time feedback)
-- **Plugin:** Before APPLY and SAVE operations (safety gate)
+- **Plugin:** Before APPLY (safety gate). Saving is not validated.
 
 ## Key Design Decisions
 
@@ -257,9 +259,11 @@ otherwise, or if that write fails → resolver.resolveToken()
 
 ### 4. Storage Strategy
 
-- Auto-save to `figma.clientStorage` on explicit save action
+- Auto-save to `figma.clientStorage`: `ui/autosave.ts` sends the text once it has not changed for 500 ms, or at once when the plugin window loses focus. This covers edits, Import and the example JSON.
+- Text with errors and empty text are saved too, so unfinished work survives closing the plugin. Only Apply requires valid JSON.
+- After a failed save the UI shows a warning; the next edit or loss of focus sends the text again.
 - Auto-load on plugin startup
-- The editor text is stored as written, as `{ jsonText }`, after the plugin checks its schema. Older entries, a compact JSON string, still load, formatted the way the editor used to show them.
+- The editor text is stored as written, as `{ jsonText }`. Older entries, a compact JSON string, still load, formatted the way the editor used to show them.
 
 **Rationale:** Preserve work between sessions without cluttering Figma document.
 

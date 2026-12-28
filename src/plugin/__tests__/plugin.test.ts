@@ -83,18 +83,57 @@ describe('plugin messages — written order', () => {
 		expect(file.collections.map(c => c.name)).toEqual(['semantic', '2024']);
 		expect(file.collections[0].variableIds.map(id => file.variables.get(id)?.name)).toEqual(['gray/base', 'gray/100']);
 	});
+});
 
-	it('Save stores the text as written, and the next start loads it unchanged', async () => {
+describe('plugin messages — saving and loading', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it.each([
+		['valid JSON', WRITTEN_TEXT],
+		['JSON with a syntax error', '{ "semantic": { "gray": '],
+		['JSON that is not a token tree', '[1, 2]'],
+		['an empty text', ''],
+	])('Save stores %s as written, and the next start loads it unchanged', async (_name, jsonText) => {
 		const storage = new Map<string, unknown>();
 		activateEmptyFileMock();
 		addPluginHost(storage);
 		const firstRun = await startPlugin();
 
-		await firstRun.handleMessage({ type: 'SAVE_JSON', jsonText: WRITTEN_TEXT });
-		expect(sentOfType(firstRun.sent, 'SAVE_SUCCESS')).toHaveLength(1);
-		expect(storage.get(STORAGE_KEY)).toEqual({ jsonText: WRITTEN_TEXT });
+		await firstRun.handleMessage({ type: 'SAVE_JSON', jsonText });
+		expect(sentOfType(firstRun.sent, 'SAVE_ERROR')).toHaveLength(0);
+		expect(storage.get(STORAGE_KEY)).toEqual({ jsonText });
 
 		const secondRun = await startPlugin();
-		expect(sentOfType(secondRun.sent, 'LOAD_JSON').map(message => message.saved?.jsonText)).toEqual([WRITTEN_TEXT]);
+		expect(sentOfType(secondRun.sent, 'LOAD_JSON').map(message => message.saved?.jsonText)).toEqual([jsonText]);
+	});
+
+	it('opens the editor, not the empty state, when the only saved text has an error', async () => {
+		activateEmptyFileMock();
+		addPluginHost(new Map([[STORAGE_KEY, { jsonText: '{ "semantic": ' }]]));
+		const { sent } = await startPlugin();
+
+		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.hasVariables)).toEqual([true]));
+	});
+
+	it('reports a failed save', async () => {
+		activateEmptyFileMock();
+		addPluginHost(new Map());
+		const { handleMessage, sent } = await startPlugin();
+		vi.spyOn(figma.clientStorage, 'setAsync').mockRejectedValue(new Error('disk full'));
+
+		await handleMessage({ type: 'SAVE_JSON', jsonText: WRITTEN_TEXT });
+		expect(sentOfType(sent, 'SAVE_ERROR')).toHaveLength(1);
+	});
+
+	it('reports a stored entry that cannot be read, in the editor and not the empty state', async () => {
+		activateEmptyFileMock();
+		addPluginHost(new Map([[STORAGE_KEY, { unexpected: true }]]));
+		const { sent } = await startPlugin();
+
+		expect(sentOfType(sent, 'LOAD_ERROR')).toHaveLength(1);
+		expect(sentOfType(sent, 'LOAD_JSON')).toHaveLength(0);
+		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.hasVariables)).toEqual([true]));
 	});
 });

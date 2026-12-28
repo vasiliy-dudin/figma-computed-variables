@@ -1,5 +1,6 @@
 import { JSON_EDITOR_INDENT } from '@core/orderedJson';
 import { SavedTokens, TokenJSON } from '@core/types';
+import { validateSchema } from '@core/validator';
 
 const FILE_ID_KEY = 'computed-variables-file-id';
 const STORAGE_KEY_PREFIX = 'computed-variables-json';
@@ -52,10 +53,22 @@ export async function loadJSON(): Promise<SavedTokens | null> {
 		if (!stored) return null;
 
 		const jsonText = readStoredText(stored);
-		return { json: JSON.parse(jsonText) as TokenJSON, jsonText };
+		return { json: parseTokenJSON(jsonText), jsonText };
 	} catch (err) {
 		throw new Error(`Failed to load JSON: ${err instanceof Error ? err.message : String(err)}`);
 	}
+}
+
+// The stored text may be an unfinished edit. The editor shows it and reports its errors.
+function parseTokenJSON(jsonText: string): TokenJSON | null {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(jsonText);
+	} catch {
+		return null;
+	}
+	const result = validateSchema(parsed);
+	return result.valid ? result.data : null;
 }
 
 function readStoredText(stored: unknown): string {

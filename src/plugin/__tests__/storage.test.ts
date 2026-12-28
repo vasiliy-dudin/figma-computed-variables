@@ -98,6 +98,11 @@ describe('storage', () => {
 		expect((await loadJSON())?.jsonText).toBe(text);
 	});
 
+	it.each(['{ "foundation": ', '[1, 2]', ''])('loads the text %j, which is not valid token JSON, without its tokens', async (text) => {
+		await saveJSON(text);
+		expect(await loadJSON()).toEqual({ json: null, jsonText: text });
+	});
+
 	it('loads an entry saved by an older version as a compact JSON string', async () => {
 		pluginData.set(FILE_ID_KEY, LEGACY_FILE_ID);
 		storage.set(`${STORAGE_KEY_PREFIX}:${LEGACY_FILE_ID}`, JSON.stringify(sampleJSON(8)));

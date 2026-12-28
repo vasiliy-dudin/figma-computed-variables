@@ -18,9 +18,9 @@ export type PluginToUIMessage =
 	| { type: 'IMPORT_ERROR'; error: string }
 	| { type: 'APPLY_SUCCESS'; preservedComposedColors: number; rejectedComposedColors: number }
 	| { type: 'APPLY_ERROR'; errors: ValidationError[] }
-	| { type: 'SAVE_SUCCESS' }
-	| { type: 'SAVE_ERROR'; error: string }
+	| { type: 'SAVE_ERROR' }
 	| { type: 'LOAD_JSON'; saved: SavedTokens | null }
+	| { type: 'LOAD_ERROR' }
 	| { type: 'STARTUP_INFO'; hasVariables: boolean }
 	| { type: 'APPLY_STATUS'; state: ApplyStatus };
 
