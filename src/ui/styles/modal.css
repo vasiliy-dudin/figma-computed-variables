@@ -3,6 +3,12 @@
 	padding: 0 var(--space-16) var(--space-16);
 }
 
+.modal-text {
+	margin: var(--space-16) 0 0;
+	font-size: var(--font-size-12);
+	color: var(--figma-color-text);
+}
+
 .modal-actions {
 	display: flex;
 	justify-content: flex-end;

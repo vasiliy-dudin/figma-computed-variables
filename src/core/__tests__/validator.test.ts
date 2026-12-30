@@ -283,9 +283,6 @@ describe('validate — syntax errors', () => {
 
 describe('validate — collision errors', () => {
 	it('reports ambiguous alias when same bare (dot-free) path exists in multiple collections', () => {
-		// detectAmbiguousAliases only flags dot-free bare references like {primary}
-		// (not {collection.primary}), so the test uses a top-level token named 'primary'
-		// present in two collections.
 		const json: TokenJSON = {
 			foundation: {
 				primary: { $type: 'color', $value: '#3478F6' },
@@ -303,6 +300,36 @@ describe('validate — collision errors', () => {
 		if (!result.valid) {
 			expect(result.errors.some(e => e.errorType === 'collision')).toBe(true);
 		}
+	});
+
+	const COLOR = { $type: 'color', $value: '#0066FF' } as const;
+
+	function withButton(value: string): TokenJSON {
+		return {
+			foundation: { color: { primary: COLOR } },
+			semantic: { color: { primary: COLOR } },
+			components: { button: { $type: 'color', $value: value } },
+		};
+	}
+
+	// Apply used to link such a reference to whichever collection came first.
+	it('reports a dotted path that exists in several collections', () => {
+		const result = validate(withButton('{color.primary}'));
+		expect(result.errors?.map(e => [e.errorType, e.token])).toEqual([['collision', 'button']]);
+		expect(result.errors?.[0].message).toContain('{foundation.color.primary}');
+	});
+
+	it.each(['{semantic.color.primary}', 'alpha({foundation.color.primary}, 50%)'])('accepts the full path in %s', (value) => {
+		expect(validate(withButton(value)).valid).toBe(true);
+	});
+
+	it('prefers a full path over the same bare path in other collections', () => {
+		const json: TokenJSON = {
+			color: { primary: COLOR },
+			a: { color: { primary: COLOR } },
+			b: { color: { primary: COLOR }, link: { $type: 'color', $value: '{color.primary}' } },
+		};
+		expect(validate(json).valid).toBe(true);
 	});
 });
 

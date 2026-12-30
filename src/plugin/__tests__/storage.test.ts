@@ -7,7 +7,10 @@ const FILE_ID_KEY = 'computed-variables-file-id';
 const STORAGE_KEY_PREFIX = 'computed-variables-json';
 const LEGACY_FILE_ID = 'legacy-file';
 
+const FILE_NAME = 'Design system';
+
 interface RootMock {
+	name: string;
 	getPluginData: (key: string) => string;
 	setPluginData: (key: string, value: string) => void;
 }
@@ -17,8 +20,9 @@ interface ClientStorageMock {
 	setAsync: (key: string, value: unknown) => Promise<void>;
 }
 
-function createRootMock(pluginData: Map<string, string>): RootMock {
+function createRootMock(pluginData: Map<string, string>, name: string): RootMock {
 	return {
+		name,
 		getPluginData: (key: string) => pluginData.get(key) ?? '',
 		setPluginData: (key: string, value: string) => {
 			pluginData.set(key, value);
@@ -43,9 +47,9 @@ function createFailingClientStorageMock(overrides: Partial<ClientStorageMock>): 
 	};
 }
 
-function activateFigmaMock(pluginData: Map<string, string>, clientStorage: ClientStorageMock): void {
+function activateFigmaMock(pluginData: Map<string, string>, clientStorage: ClientStorageMock, name: string = FILE_NAME): void {
 	vi.stubGlobal('figma', {
-		root: createRootMock(pluginData),
+		root: createRootMock(pluginData, name),
 		clientStorage,
 	});
 }
@@ -135,6 +139,109 @@ describe('storage', () => {
 
 		activateFigmaMock(fileA, createClientStorageMock(storage));
 		expect(await loadJSON()).toEqual(savedTokens(8));
+	});
+
+	function openFile(filePluginData: Map<string, string>, name: string): void {
+		activateFigmaMock(filePluginData, createClientStorageMock(storage), name);
+	}
+
+	// Duplicating a file copies its pluginData, id included.
+	it('separates a duplicated file from the original, starting it with the original text', async () => {
+		await saveJSON(sampleText(8));
+		const copy = new Map(pluginData);
+
+		openFile(copy, `${FILE_NAME} (Copy)`);
+		expect(await loadJSON()).toEqual(savedTokens(8));
+
+		openFile(pluginData, FILE_NAME);
+		await saveJSON(sampleText(16));
+		openFile(copy, `${FILE_NAME} (Copy)`);
+		expect(await loadJSON()).toEqual(savedTokens(8));
+		await saveJSON(sampleText(24));
+
+		openFile(pluginData, FILE_NAME);
+		expect(await loadJSON()).toEqual(savedTokens(16));
+	});
+
+	it('finds the text after the file is renamed, also twice in a row', async () => {
+		await saveJSON(sampleText(8));
+		openFile(pluginData, 'Renamed');
+		expect(await loadJSON()).toEqual(savedTokens(8));
+		openFile(pluginData, 'Renamed again');
+		expect(await loadJSON()).toEqual(savedTokens(8));
+	});
+
+	it('keeps the latest text when a file gets an earlier name back', async () => {
+		await saveJSON(sampleText(8));
+		openFile(pluginData, 'Renamed');
+		await saveJSON(sampleText(16));
+
+		openFile(pluginData, FILE_NAME);
+		expect(await loadJSON()).toEqual(savedTokens(16));
+	});
+
+	it('keeps a copy apart from the original when it takes the name the original had', async () => {
+		await saveJSON(sampleText(8));
+		const copy = new Map(pluginData);
+		openFile(copy, `${FILE_NAME} (Copy)`);
+		await saveJSON(sampleText(24));
+
+		openFile(copy, FILE_NAME);
+		expect(await loadJSON()).toEqual(savedTokens(24));
+		await saveJSON(sampleText(32));
+		openFile(pluginData, FILE_NAME);
+		expect(await loadJSON()).toEqual(savedTokens(8));
+	});
+
+	it('finds a renamed copy its own text, not the newer text of the original', async () => {
+		await saveJSON(sampleText(8));
+		const copy = new Map(pluginData);
+		openFile(copy, `${FILE_NAME} (Copy)`);
+		await saveJSON(sampleText(24));
+		openFile(pluginData, FILE_NAME);
+		await saveJSON(sampleText(16));
+
+		openFile(copy, 'Another name');
+		expect(await loadJSON()).toEqual(savedTokens(24));
+	});
+
+	// The id and the names live in the file; the texts live with each user.
+	it('finds the text of a second user after the first one opened the renamed file', async () => {
+		const secondUser = new Map<string, unknown>();
+		await saveJSON(sampleText(8));
+		activateFigmaMock(pluginData, createClientStorageMock(secondUser));
+		await saveJSON(sampleText(16));
+
+		openFile(pluginData, 'Renamed');
+		expect(await loadJSON()).toEqual(savedTokens(8));
+		activateFigmaMock(pluginData, createClientStorageMock(secondUser), 'Renamed');
+		expect(await loadJSON()).toEqual(savedTokens(16));
+	});
+
+	it('keeps the entry of an older version, which a duplicated file may still need', async () => {
+		const legacyKey = `${STORAGE_KEY_PREFIX}:${LEGACY_FILE_ID}`;
+		pluginData.set(FILE_ID_KEY, LEGACY_FILE_ID);
+		storage.set(legacyKey, { jsonText: sampleText(8) });
+
+		expect(await loadJSON()).toEqual(savedTokens(8));
+		await saveJSON(sampleText(16));
+		expect(storage.get(legacyKey)).toEqual({ jsonText: sampleText(8) });
+		expect(await loadJSON()).toEqual(savedTokens(16));
+	});
+
+	it('still loads an earlier entry when it cannot be copied', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		pluginData.set(FILE_ID_KEY, LEGACY_FILE_ID);
+		storage.set(`${STORAGE_KEY_PREFIX}:${LEGACY_FILE_ID}`, { jsonText: sampleText(8) });
+		activateFigmaMock(pluginData, {
+			...createClientStorageMock(storage),
+			setAsync: async () => {
+				throw new Error('quota exceeded');
+			},
+		});
+
+		expect(await loadJSON()).toEqual(savedTokens(8));
+		vi.restoreAllMocks();
 	});
 
 	it('wraps clientStorage failures on save', async () => {

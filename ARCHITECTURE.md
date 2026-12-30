@@ -34,7 +34,9 @@ src/
 │   ├── variableIndex.ts   # One lookup of every variable per Apply
 │   ├── composeColor.ts    # Read/write Figma composed colours (reference + opacity)
 │   ├── composedRoot.ts    # Import: the variable a chain of composed colours paints
+│   ├── importPaths.ts     # Import: how a {reference} names a variable
 │   ├── storage.ts         # Persistent storage (clientStorage)
+│   ├── storageKeys.ts     # Which clientStorage entry belongs to the current file
 │   └── plugin.network.ts  # Networker configuration
 │
 ├── ui/                    # UI iframe code
@@ -47,6 +49,7 @@ src/
 │   └── components/       # Preact components
 │       ├── JsonEditor.tsx
 │       ├── Toolbar.tsx
+│       ├── ImportConfirmModal.tsx
 │       ├── ErrorDisplay.tsx
 │       ├── StorageErrorBanner.tsx
 │       └── StatusBar.tsx
@@ -55,6 +58,8 @@ src/
 │   ├── types.ts         # Zod schemas, TypeScript types
 │   ├── messages.ts      # Message type definitions
 │   ├── validator.ts     # Schema + circular dependency validation
+│   ├── valueChecks.ts   # Colours, numbers and math syntax that Apply could never write
+│   ├── nestedTokens.ts  # Tokens written inside another token, which the schema would drop
 │   ├── parser.ts        # Token value → expression AST
 │   ├── resolver.ts      # Resolves an expression to a value in a mode
 │   ├── arithmetic.ts    # Safe evaluator for math and amount expressions (no eval)
@@ -139,7 +144,7 @@ UI                          Plugin
 ### 1. Import Flow
 
 ```
-User clicks Import
+User clicks Import (and confirms, if the editor is not empty)
     ↓
 UI sends IMPORT_VARIABLES
     ↓
@@ -151,6 +156,12 @@ Plugin sends IMPORT_SUCCESS: TokenJSON, and the tree serialized as text
     ↓
 UI shows the text in JsonEditor; stats come from TokenJSON
 ```
+
+A reference is written without its collection, `{color.primary}`, unless that would lead Apply to
+another variable: when several collections have the path, or when it starts with a collection's name,
+Import writes the full path (`importPaths.ts`). Boolean, easing and timing variables have no token
+type, so they are skipped, counted in a notice, and left untouched by Apply.
+An alias to a deleted variable is written as `{unresolved-variable:<id>}`, which validation reports.
 
 ### 2. Apply Flow
 
@@ -172,6 +183,9 @@ variableWriter.ts creates/updates Figma variables, in two passes
     ↓
 Plugin sends APPLY_SUCCESS or APPLY_ERROR
 ```
+
+A short reference links to the collection that defines the token in the JSON, never to a variable of the
+same name in a collection that exists only in the Figma file.
 
 ### 3. Validation Flow
 
@@ -212,7 +226,7 @@ otherwise, or if that write fails → resolver.resolveToken()
 
 ## Validation Strategy
 
-### Three-Layer Validation
+### Validation Layers
 
 1. **Schema Validation** (Zod)
    - Type correctness: `$type`, `$value` structure
@@ -227,6 +241,14 @@ otherwise, or if that write fails → resolver.resolveToken()
    - Recursive graph traversal per mode
    - Tracks visited paths
    - Throws CircularDependencyError on cycle
+
+4. **Values** (`valueChecks.ts`, `nestedTokens.ts`)
+   - Colours that do not parse, numbers that are not numbers, math syntax errors
+   - Tokens nested inside a token, which the schema would drop silently
+   - Excluded (`_`) tokens are not checked: Apply does not write them
+
+5. **Ambiguous References**
+   - A path without a collection, `{color.primary}`, that several collections have must be written in full
 
 ### When Validation Runs
 
@@ -264,6 +286,8 @@ otherwise, or if that write fails → resolver.resolveToken()
 - After a failed save the UI shows a warning; the next edit or loss of focus sends the text again.
 - Auto-load on plugin startup
 - The editor text is stored as written, as `{ jsonText }`. Older entries, a compact JSON string, still load, formatted the way the editor used to show them.
+
+- Each entry is keyed by a file id, the file name and that name's position in the file's history of names (`storageKeys.ts`). The id lives in the file, so duplicating a file copies it; the name tells the two apart. The history also lives in the file, so the text is found after a rename. A text found under an earlier key is copied, not moved: that entry may belong to the original of a duplicated file. A duplicate that keeps the same name still shares its entry with the original.
 
 **Rationale:** Preserve work between sessions without cluttering Figma document.
 
@@ -342,7 +366,7 @@ Two separate TypeScript projects:
 1. **No External Network Calls** — plugin runs fully offline
 2. **Input Sanitization** — Zod validates all JSON before processing
 3. **Expression Safety** — no `eval()` or `new Function`: math and amount expressions go through a recursive-descent evaluator (`arithmetic.ts`) that accepts only numbers, `{references}`, operators, parentheses and `Math` members, so a value such as `"{x} + figma.root.remove()"` fails for that token instead of running
-4. **Storage Isolation** — `clientStorage` is plugin-scoped, not file-scoped, so `storage.ts` namespaces each entry with a per-file id persisted via `pluginData` on `figma.root`
+4. **Storage Isolation** — `clientStorage` is plugin-scoped, not file-scoped, so `storageKeys.ts` namespaces each entry with a per-file id persisted via `pluginData` on `figma.root`, and the file name
 5. **Message Validation** — all cross-context messages are typed
 
 ## Limitations

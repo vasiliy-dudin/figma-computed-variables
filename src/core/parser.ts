@@ -5,8 +5,9 @@ import { PATTERNS } from './constants';
  * Parse a token value expression based on its type
  */
 export function parseExpression(input: string | number, type: TokenType): Expression {
-	// Convert number to string for parsing
-	const valueStr = String(input);
+	// Convert number to string for parsing. Spaces around a colour never matter, and the validator
+	// ignores them too; in a string token they are part of the text.
+	const valueStr = type === 'color' ? String(input).trim() : String(input);
 	
 	// 1. Detect bare alias: {collection.token}
 	const aliasMatch = valueStr.match(PATTERNS.bareAlias);

@@ -1,4 +1,5 @@
 import { readComposedColor, isVariableAlias } from '@plugin/composeColor';
+import type { ImportPaths } from '@plugin/importPaths';
 
 /** What Import knows while formatting one value: every loaded variable, and where the value sits. */
 export interface ImportContext {
@@ -6,7 +7,11 @@ export interface ImportContext {
 	// The collection and mode of the value being formatted.
 	collectionId: string;
 	modeId: string;
+	paths: ImportPaths;
 }
+
+/** The part of the import context the walk reads. */
+type ComposedWalkContext = Omit<ImportContext, 'paths'>;
 
 /** One hop from a variable: to its alias target, or to the colour side of its composed colour. */
 interface Step {
@@ -24,7 +29,7 @@ interface Step {
  * of the last composed colour on the way. With no composed colour on the way the target itself is
  * returned, as before. The walk stops where it cannot tell the next step for certain — see step().
  */
-export function findComposedRoot(targetId: string, context: ImportContext): string {
+export function findComposedRoot(targetId: string, context: ComposedWalkContext): string {
 	let root = targetId;
 	let current = targetId;
 	const walked = new Set<string>();
@@ -45,7 +50,7 @@ export function findComposedRoot(targetId: string, context: ImportContext): stri
  * would use depends on where the colour is consumed, so it is followed only when every one of
  * its modes leads to the same next variable.
  */
-function step(variableId: string, context: ImportContext): Step | null {
+function step(variableId: string, context: ComposedWalkContext): Step | null {
 	const variable = context.byId.get(variableId);
 	if (!variable) return null;
 

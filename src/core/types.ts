@@ -160,6 +160,7 @@ export interface ApplyResult {
 export interface TokenMap {
 	get(path: string): Token | undefined;
 	has(path: string): boolean;
-	getFullPath(collectionName: string, tokenPath: string): string;
+	/** The path with its collection, for a full or an unambiguous bare path; undefined for any other. */
+	resolveFullPath(path: string): string | undefined;
 	isAmbiguous(path: string): boolean;
 }

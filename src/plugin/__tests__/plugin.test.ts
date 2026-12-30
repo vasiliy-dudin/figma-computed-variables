@@ -10,7 +10,8 @@ vi.mock('@plugin/plugin.network', () => ({ PLUGIN_CHANNEL: {} }));
 vi.mock('@plugin/messaging', () => ({ sendToUI: vi.fn(), onUIMessage: vi.fn() }));
 
 const FILE_ID = 'file-1';
-const STORAGE_KEY = `computed-variables-json:${FILE_ID}`;
+const FILE_NAME = 'Design system';
+const STORAGE_KEY = `computed-variables-json:${FILE_ID}:0:${FILE_NAME}`;
 
 // A plain object lists "2024" and "100" first; the plugin must keep the order as written.
 const WRITTEN_TEXT = `{
@@ -37,7 +38,11 @@ function addPluginHost(storage: Map<string, unknown>): void {
 	Object.assign(figmaGlobal, {
 		showUI: () => {},
 		ui: { resize: () => {} },
-		root: { getPluginData: () => FILE_ID, setPluginData: () => {} },
+		root: {
+			name: FILE_NAME,
+			getPluginData: (key: string) => (key === 'computed-variables-file-id' ? FILE_ID : ''),
+			setPluginData: () => {},
+		},
 		clientStorage: {
 			getAsync: async (key: string) => storage.get(key),
 			setAsync: async (key: string, value: unknown) => {
@@ -82,6 +87,23 @@ describe('plugin messages — written order', () => {
 
 		expect(file.collections.map(c => c.name)).toEqual(['semantic', '2024']);
 		expect(file.collections[0].variableIds.map(id => file.variables.get(id)?.name)).toEqual(['gray/base', 'gray/100']);
+	});
+});
+
+describe('plugin messages — import', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('reports a failed import as an import error, not as an Apply error', async () => {
+		activateEmptyFileMock();
+		addPluginHost(new Map());
+		const { handleMessage, sent } = await startPlugin();
+		vi.spyOn(figma.variables, 'getLocalVariableCollectionsAsync').mockRejectedValue(new Error('no access'));
+
+		await handleMessage({ type: 'IMPORT_VARIABLES' });
+		expect(sentOfType(sent, 'IMPORT_ERROR').map(message => message.error)).toEqual(['no access']);
+		expect(sentOfType(sent, 'APPLY_ERROR')).toHaveLength(0);
 	});
 });
 

@@ -21,7 +21,7 @@ function homeVariable(id: string, value: unknown): Variable {
 	return variable(id, HOME, { [LIGHT]: value, [DARK]: value });
 }
 
-function context(variables: Variable[], modeId: string = LIGHT): ImportContext {
+function context(variables: Variable[], modeId: string = LIGHT): Omit<ImportContext, 'paths'> {
 	return { byId: new Map(variables.map(v => [v.id, v])), collectionId: HOME, modeId };
 }
 

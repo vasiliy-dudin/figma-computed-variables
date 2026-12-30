@@ -12,7 +12,7 @@ export function ErrorDisplay({ errors }: ErrorDisplayProps) {
 	return (
 		<div class="error-display">
 			<Banner icon="⚠" variant="warning">
-				<strong>Validation Errors ({errors.length})</strong>
+				<strong>Errors ({errors.length})</strong>
 				<ul class="error-list">
 					{errors.map((error, i) => (
 						<li key={i} class="error-list-item">

@@ -98,7 +98,7 @@ function buildBarePathCollectionsMap(json: TokenJSON): Map<string, string[]> {
  */
 export function createTokenMap(json: TokenJSON): TokenMap {
 	const map = new Map<string, Token>();
-	const bareMap = new Map<string, Token>();
+	const fullPathByBare = new Map<string, string>();
 	const collectionsMap = buildBarePathCollectionsMap(json);
 	const ambiguousBare = new Set(
 		[...collectionsMap.entries()]
@@ -108,64 +108,47 @@ export function createTokenMap(json: TokenJSON): TokenMap {
 
 	for (const [collectionName, group] of Object.entries(json)) {
 		for (const [tokenPath, token] of flattenTokenGroup(group)) {
-			map.set(`${collectionName}.${tokenPath}`, token);
-			if (!ambiguousBare.has(tokenPath)) {
-				bareMap.set(tokenPath, token);
+			const fullPath = `${collectionName}.${tokenPath}`;
+			map.set(fullPath, token);
+			// An excluded collection is a helper: it must not take a bare path from an applied one.
+			const isShadowed = isExcluded(collectionName) && collectionsMap.has(tokenPath);
+			if (!ambiguousBare.has(tokenPath) && !isShadowed) {
+				fullPathByBare.set(tokenPath, fullPath);
 			}
 		}
 	}
 
+	const resolveFullPath = (path: string): string | undefined => (map.has(path) ? path : fullPathByBare.get(path));
+
 	return {
+		resolveFullPath,
 		isAmbiguous(path: string) {
 			return ambiguousBare.has(path);
 		},
 		get(path: string) {
-			return map.get(path) ?? (ambiguousBare.has(path) ? undefined : bareMap.get(path));
+			return map.get(resolveFullPath(path) ?? path);
 		},
 		has(path: string) {
-			return map.has(path) || (!ambiguousBare.has(path) && bareMap.has(path));
+			return resolveFullPath(path) !== undefined;
 		},
-		getFullPath(collectionName: string, tokenPath: string) {
-			return `${collectionName}.${tokenPath}`;
-		}
 	};
 }
 
-/**
- * Parse a token reference path (e.g., "foundation.color/primary")
- * Returns { collection, tokenPath }
- */
-export function parseTokenPath(path: string): { collection: string; tokenPath: string } | null {
-	const dotIndex = path.indexOf('.');
-	if (dotIndex === -1) return null;
-	
-	return {
-		collection: path.substring(0, dotIndex),
-		tokenPath: path.substring(dotIndex + 1)
-	};
-}
-
-/**
- * Extract all mode names from a TokenJSON
- */
-export function extractModes(json: TokenJSON): Set<string> {
-	const modes = new Set<string>();
-	
-	for (const group of Object.values(json)) {
-		for (const token of flattenTokenGroup(group).values()) {
-			if (typeof token.$value === 'string' || typeof token.$value === 'number') continue;
-			for (const mode of Object.keys(token.$value)) {
-				modes.add(mode);
-			}
+/** Every token path prefixed with its collection, as a full reference spells it. */
+function collectFullPaths(json: TokenJSON): Set<string> {
+	const result = new Set<string>();
+	for (const [collectionName, group] of Object.entries(json)) {
+		for (const tokenPath of flattenTokenGroup(group).keys()) {
+			result.add(`${collectionName}.${tokenPath}`);
 		}
 	}
-	
-	return modes;
+	return result;
 }
 
 /**
- * Detect ambiguous bare-path aliases — bare {name} references that match tokens
- * in more than one collection, making resolution impossible.
+ * Detect ambiguous bare-path aliases — references without a collection, such as {name} or
+ * {group.name}, that match tokens in more than one collection. Apply would link them to
+ * whichever collection comes first. A path that is also some token's full path is not ambiguous.
  */
 export function detectAmbiguousAliases(json: TokenJSON): ValidationError[] {
 	const collectionsMap = buildBarePathCollectionsMap(json);
@@ -177,6 +160,7 @@ export function detectAmbiguousAliases(json: TokenJSON): ValidationError[] {
 
 	if (ambiguous.size === 0) return [];
 
+	const fullPaths = collectFullPaths(json);
 	const errors: ValidationError[] = [];
 	const seen = new Set<string>();
 
@@ -187,9 +171,9 @@ export function detectAmbiguousAliases(json: TokenJSON): ValidationError[] {
 				typeof token.$value === 'string' || typeof token.$value === 'number'
 					? [token.$value]
 					: Object.values(token.$value);
-			for (const ref of extractBareAliases(rawValues.map(String).join(' '))) {
+			for (const ref of extractTokenReferences(rawValues.map(String).join(' '))) {
 				const errorKey = `${collectionName}.${tokenPath}::${ref}`;
-				if (!ambiguous.has(ref) || seen.has(errorKey)) continue;
+				if (!ambiguous.has(ref) || fullPaths.has(ref) || seen.has(errorKey)) continue;
 				seen.add(errorKey);
 				const matchingCollections = collectionsMap.get(ref)!;
 				errors.push({
@@ -210,13 +194,6 @@ export function detectAmbiguousAliases(json: TokenJSON): ValidationError[] {
  */
 export function extractTokenReferences(value: string): string[] {
 	return [...value.matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
-}
-
-/**
- * Extract only bare (dot-free) alias references from a value string, e.g. {primary} but not {foundation.primary}
- */
-function extractBareAliases(value: string): string[] {
-	return extractTokenReferences(value).filter(ref => !ref.includes('.'));
 }
 
 /**

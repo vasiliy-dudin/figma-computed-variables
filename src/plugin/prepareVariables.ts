@@ -22,6 +22,11 @@ export interface PreparedVariable {
 	figmaType: VariableResolvedDataType;
 }
 
+interface CollectionEntry {
+	collection: VariableCollection;
+	isNew: boolean;
+}
+
 /**
  * First pass of Apply: creates every collection, mode and variable the JSON needs and sets
  * their descriptions and scopes, without writing any values. Doing this before any value is
@@ -42,10 +47,12 @@ export function prepareVariables(
 
 	for (const [collectionName, tokens] of orderedCollections) {
 		if (isExcluded(collectionName)) continue;
-		const collection = findOrCreateCollection(collectionName, collections, index);
+		const { collection, isNew } = findOrCreateCollection(collectionName, collections, index);
 		const order = writtenOrder.get(collectionName) ?? EMPTY_COLLECTION_ORDER;
 		const flatTokens = flattenTokenGroup(tokens);
-		addMissingModes(collection, flatTokens, order.modeNames);
+		const modeNames = sortByWrittenOrder(collectModeNames(flatTokens), name => name, order.modeNames);
+		if (isNew) nameFirstMode(collection, modeNames);
+		addMissingModes(collection, modeNames, errors);
 
 		const orderedTokens = sortByWrittenOrder([...flatTokens], ([path]) => path, order.tokenPaths);
 
@@ -59,16 +66,16 @@ export function prepareVariables(
 	return prepared;
 }
 
-function findOrCreateCollection(name: string, collections: VariableCollection[], index: VariableIndex): VariableCollection {
+function findOrCreateCollection(name: string, collections: VariableCollection[], index: VariableIndex): CollectionEntry {
 	const existing = collections.find(c => c.name === name);
-	if (existing) return existing;
+	if (existing) return { collection: existing, isNew: false };
 
 	const created = figma.variables.createVariableCollection(name);
 	index.addCollection(created);
-	return created;
+	return { collection: created, isNew: true };
 }
 
-function addMissingModes(collection: VariableCollection, flatTokens: Map<string, Token>, writtenModeNames: string[]): void {
+function collectModeNames(flatTokens: Map<string, Token>): string[] {
 	const modes = new Set<string>();
 	for (const token of flatTokens.values()) {
 		if (typeof token.$value !== 'string' && typeof token.$value !== 'number') {
@@ -78,14 +85,39 @@ function addMissingModes(collection: VariableCollection, flatTokens: Map<string,
 		}
 	}
 
-	const existingModes = collection.modes.map(m => m.name);
-	for (const modeName of sortByWrittenOrder([...modes], name => name, writtenModeNames)) {
-		if (!existingModes.includes(modeName)) {
-			collection.addMode(modeName);
-		}
+	return [...modes];
+}
+
+/**
+ * Figma creates a collection with one mode of its own. It becomes the first mode of the JSON:
+ * left as it is, it would stay the default mode with no values, and use up a mode of the plan.
+ */
+function nameFirstMode(collection: VariableCollection, modeNames: string[]): void {
+	const [firstMode] = collection.modes;
+	const [firstName] = modeNames;
+	if (firstMode && firstName !== undefined && firstMode.name !== firstName) {
+		collection.renameMode(firstMode.modeId, firstName);
 	}
-	if (modes.size === 0 && existingModes.length === 0) {
-		collection.addMode(DEFAULT_MODE_NAME);
+}
+
+/** Adds the modes the collection lacks. A refused one, e.g. over the plan's limit, is reported and the rest of Apply goes on. */
+function addMissingModes(collection: VariableCollection, modeNames: string[], errors: ValidationError[]): void {
+	const existingModes = collection.modes.map(m => m.name);
+	const wantedModes = modeNames.length === 0 && existingModes.length === 0 ? [DEFAULT_MODE_NAME] : modeNames;
+
+	for (const modeName of wantedModes) {
+		if (existingModes.includes(modeName)) continue;
+		try {
+			collection.addMode(modeName);
+		} catch (err) {
+			errors.push({
+				collection: collection.name,
+				token: '',
+				mode: modeName,
+				errorType: 'schema',
+				message: `Figma could not add this mode, so its values were not written: ${err instanceof Error ? err.message : String(err)}`,
+			});
+		}
 	}
 }
 
@@ -105,6 +137,9 @@ function prepareVariable(
 
 	try {
 		const variable = findOrCreateVariable(collection, tokenPath, figmaType, index);
+		if (variable.resolvedType !== figmaType) {
+			throw new Error(`This variable already exists in Figma with the type ${variable.resolvedType}, but the token's $type is "${token.$type}". Figma cannot change a variable's type: correct $type, or rename or delete the variable.`);
+		}
 		applyMetadata(variable, token);
 		return { collectionName, collection, tokenPath, token, variable, figmaType };
 	} catch (err) {

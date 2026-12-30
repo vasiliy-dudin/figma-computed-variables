@@ -101,7 +101,7 @@ async function writeModeValue(
 	tokenMap: TokenMap,
 	index: VariableIndex
 ): Promise<ModeWriteOutcome> {
-	const intent = resolveAlphaIntent(fullPath, mode.name, tokenMap);
+	const intent = withFullPaths(resolveAlphaIntent(fullPath, mode.name, tokenMap), tokenMap);
 
 	// A native composed colour keeps the token linked to its base.
 	if (intent?.eligible) {
@@ -129,7 +129,23 @@ function writeComputedValue(
 	index: VariableIndex
 ): void {
 	const resolved = resolveToken(fullPath, mode.name, tokenMap);
-	setVariableValue(entry.variable, mode.modeId, resolved, entry.figmaType, index);
+	setVariableValue(entry.variable, mode.modeId, resolved, entry.figmaType, tokenMap, index);
+}
+
+/**
+ * The token's path with its collection. A bare path names a token of the JSON, but the index
+ * would look for it in every collection of the file, including those the JSON does not have.
+ */
+function toFullPath(path: string, tokenMap: TokenMap): string {
+	return tokenMap.resolveFullPath(path) ?? path;
+}
+
+function withFullPaths(intent: AlphaIntent | null, tokenMap: TokenMap): AlphaIntent | null {
+	return intent && {
+		...intent,
+		targetPath: toFullPath(intent.targetPath, tokenMap),
+		opacityTokenPath: intent.opacityTokenPath && toFullPath(intent.opacityTokenPath, tokenMap),
+	};
 }
 
 /**
@@ -154,10 +170,7 @@ async function isComposedColorUnchanged(current: unknown, intent: AlphaIntent): 
  * Resolve a stored alias target back to a token path and compare it with the one the
  * expression names, working in reverse — id to path.
  *
- * Accepts both the bare path and the collection-prefixed form. Note this is not an
- * exact mirror of the forward lookup in variableIndex.ts: that splits on the *first* dot
- * to guess a collection prefix, so it fails to resolve a collection whose own name
- * contains a dot. Comparing whole strings here handles that case correctly instead.
+ * Accepts both the bare path and the collection-prefixed form.
  */
 async function targetMatchesPath(targetId: string, path: string): Promise<boolean> {
 	const target = await figma.variables.getVariableByIdAsync(targetId);
@@ -179,11 +192,12 @@ function setVariableValue(
 	modeId: string,
 	resolved: ResolvedValue,
 	figmaType: VariableResolvedDataType,
+	tokenMap: TokenMap,
 	index: VariableIndex
 ): void {
 	if (resolved.isAlias) {
 		// Set as native Figma alias
-		const targetVariable = index.find(resolved.targetPath);
+		const targetVariable = index.find(toFullPath(resolved.targetPath, tokenMap));
 		if (targetVariable) {
 			variable.setValueForMode(modeId, {
 				type: 'VARIABLE_ALIAS',

@@ -61,8 +61,7 @@ export async function buildVariableIndex(collections: VariableCollection[]): Pro
 /**
  * A path has a collection prefix when the segment before its first dot names a collection;
  * otherwise the whole path is a bare token path searched across every collection, in order.
- * Splitting on the first dot means a collection whose own name contains a dot is never
- * recognised as a prefix — a pre-existing limitation, kept so that results do not change.
+ * A collection whose own name contains a dot is tried last, only when that finds nothing.
  */
 function findByPath(entries: CollectionEntry[], path: string): Variable | null {
 	const dotIndex = path.indexOf('.');
@@ -76,6 +75,16 @@ function findByPath(entries: CollectionEntry[], path: string): Variable | null {
 
 	for (const entry of candidates) {
 		const variable = entry.variables.get(figmaName);
+		if (variable) return variable;
+	}
+	return findByDottedCollection(entries, path);
+}
+
+function findByDottedCollection(entries: CollectionEntry[], path: string): Variable | null {
+	for (const entry of entries) {
+		const prefix = `${entry.name}.`;
+		if (!entry.name.includes('.') || !path.startsWith(prefix)) continue;
+		const variable = entry.variables.get(path.slice(prefix.length).replace(/\./g, '/'));
 		if (variable) return variable;
 	}
 	return null;

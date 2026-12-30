@@ -1,4 +1,4 @@
-/** What Apply did differently from what was asked, shown until dismissed or the next Apply. */
+/** What Apply or Import did differently from what was asked, shown until dismissed or the next one. */
 export interface ApplyNoticeContent {
 	notes: string[];
 	// A warning when something went wrong (Figma refused a value); plain info when it was deliberate.
@@ -23,4 +23,14 @@ export function applyNoticeFor(preservedComposedColors: number, rejectedComposed
 		notes.push(`Kept ${preservedComposedColors} opacity-reference ${pluralValues(preservedComposedColors)} over translucent colours unchanged: rewriting them would change their colour.`);
 	}
 	return notes.length === 0 ? null : { notes, isWarning: rejectedComposedColors > 0 };
+}
+
+/** Which variables Import left out, or null when it read them all. */
+export function importNoticeFor(skippedVariables: number): ApplyNoticeContent | null {
+	if (skippedVariables === 0) return null;
+	const variables = skippedVariables === 1 ? 'variable' : 'variables';
+	return {
+		notes: [`Skipped ${skippedVariables} ${variables} of a type the plugin does not support (boolean, easing or timing). Apply leaves them unchanged in Figma.`],
+		isWarning: false,
+	};
 }

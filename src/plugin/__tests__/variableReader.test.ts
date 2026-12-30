@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Token } from '@core/types';
 import { stringifyCollections } from '@core/orderedTokenTree';
+import { validate } from '@core/validator';
 import { importVariablesToJSON, readVariableCollections } from '../variableReader';
 
 const MODE_ID = 'mode-1';
@@ -24,6 +25,7 @@ function activateVariablesMock(variables: FakeVariable[]): void {
 		variables: {
 			getLocalVariableCollectionsAsync: async () => [
 				{
+					id: COLLECTION_ID,
 					name: COLLECTION_NAME,
 					modes: [{ modeId: MODE_ID, name: MODE_NAME }],
 					variableIds: variables.map(v => v.id),
@@ -95,6 +97,16 @@ describe('importVariablesToJSON — Composed Color handling', () => {
 		const overlay = json[COLLECTION_NAME].overlay as Token;
 
 		expect(overlay.$value).toBe('alpha({unresolved-variable:VariableID:missing}, 50%)');
+	});
+
+	// An empty value would overwrite a string on the next Apply, and read as "Invalid color" elsewhere.
+	it.each(['COLOR', 'FLOAT', 'STRING'] as const)('marks a plain %s alias whose target is gone', async (resolvedType) => {
+		activateVariablesMock([{ id: 'ref', name: 'ref', resolvedType, value: alias('VariableID:gone') }]);
+
+		const json = await importVariablesToJSON();
+
+		expect((json[COLLECTION_NAME].ref as Token).$value).toBe('{unresolved-variable:VariableID:gone}');
+		expect(validate(json).errors?.map(e => e.errorType)).toEqual(['reference']);
 	});
 
 	it('leaves a plain alias unaffected', async () => {
@@ -269,6 +281,25 @@ describe('importVariablesToJSON — $scope', () => {
 	});
 });
 
+// Imported as strings, such variables could never be written back: Figma refuses a value of another type.
+describe('readVariableCollections — types without a token type', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('skips and counts boolean, easing and timing variables', async () => {
+		activateVariablesMock([
+			{ id: 'on', name: 'on', resolvedType: 'BOOLEAN', value: true },
+			{ id: 'ease', name: 'ease', resolvedType: 'EASING', value: { type: 'LINEAR' } },
+			{ id: 'time', name: 'time', resolvedType: 'TIMING', value: 200 },
+			{ id: 'size', name: 'size', resolvedType: 'FLOAT', value: 8, scopes: ['ALL_SCOPES'] },
+		]);
+
+		expect(await importVariablesToJSON()).toEqual({ [COLLECTION_NAME]: { size: { $type: 'number', $value: 8 } } });
+		expect((await readVariableCollections()).skippedVariables).toBe(3);
+	});
+});
+
 describe('readVariableCollections — order', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -279,7 +310,7 @@ describe('readVariableCollections — order', () => {
 			{ id: `v${index}`, name, resolvedType: 'FLOAT', value: index }
 		)));
 
-		const text = stringifyCollections(await readVariableCollections());
+		const text = stringifyCollections((await readVariableCollections()).collections);
 		const positions = ['"base"', '"800"', '"100"', '"xs"', '"4"'].map(key => text.indexOf(key));
 
 		expect(positions).toEqual([...positions].sort((a, b) => a - b));

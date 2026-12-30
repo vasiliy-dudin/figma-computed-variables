@@ -1,7 +1,7 @@
 import { formatHex, formatRgb, parse as parseColor, converter } from 'culori';
 import { ResolvedValue, TokenMap, RGBA, ColorModifyFn, AmountValue, Token } from './types';
 import { parseExpression } from './parser';
-import { CircularDependencyError } from './validator';
+import { CircularDependencyError } from './circularDependencyError';
 import { PATTERNS, COLOR_OPACITY_SCOPE } from './constants';
 import { evaluateArithmetic } from './arithmetic';
 import { evaluateAmountExpression } from './amountExpression';

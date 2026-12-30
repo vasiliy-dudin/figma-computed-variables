@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { converter } from 'culori';
 import { resolveToken, hexToRgba, rgbaToHex } from '../resolver.ts';
 import { createTokenMap } from '../tokenUtils.ts';
-import { CircularDependencyError } from '../validator.ts';
+import { CircularDependencyError } from '../circularDependencyError.ts';
 import type { TokenJSON, RGBA } from '../types';
 
 const toOklch = converter('oklch');

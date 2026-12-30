@@ -1,17 +1,12 @@
-import { TokenJSON, Token, ModeValues } from '@core/types';
+import { TokenJSON, Token, TokenType, ModeValues } from '@core/types';
 import { condenseModeValues } from '@core/tokenUtils';
 import { nestifyFlatPathsOrdered, OrderedCollection, toTokenJSON } from '@core/orderedTokenTree';
 import { FIGMA_TYPE_MAP, COLOR_OPACITY_SCOPE, FIGMA_ALL_SCOPES } from '@core/constants';
 import { rgbaToHex } from '@core/resolver';
 import { readComposedColor, isVariableAlias, ComposedColorParts, ComposedOpacity } from '@plugin/composeColor';
 import { findComposedRoot, ImportContext } from '@plugin/composedRoot';
-
-// Prefix for a placeholder path when a variable referenced by a composed colour (its colour
-// or its opacity) cannot be resolved locally, e.g. it lives in a library not available to
-// this plugin. Guaranteed not to collide with a real dot-path, so the existing reference
-// validator reports it as a clear "token not found" error at Apply time instead of the
-// value silently vanishing.
-const UNRESOLVED_REFERENCE_PREFIX = 'unresolved-variable:';
+import { buildImportPaths, toDotPath, toReferencePath, unresolvedPath } from '@plugin/importPaths';
+import type { ImportPaths } from '@plugin/importPaths';
 
 // Figma stores composed-colour opacity as a percentage; RGBA alpha is a 0-1 fraction.
 const PERCENT_SCALE = 100;
@@ -20,14 +15,21 @@ const PERCENT_SCALE = 100;
  * Import all Figma Variables and convert to TokenJSON format
  */
 export async function importVariablesToJSON(): Promise<TokenJSON> {
-	return toTokenJSON(await readVariableCollections());
+	return toTokenJSON((await readVariableCollections()).collections);
+}
+
+export interface ImportedVariables {
+	// Each collection's token tree and mode names, keyed by collection name, in Figma's order.
+	collections: Map<string, OrderedCollection>;
+	// Variables left out because no token type can hold them; Apply leaves them untouched.
+	skippedVariables: number;
 }
 
 /**
- * Read all Figma Variables; returns each collection's token tree and mode names keyed by
- * collection name, in Figma's order. Serialize it with stringifyCollections to keep that order.
+ * Read all Figma Variables; returns their token trees in Figma's order and how many were
+ * skipped. Serialize the trees with stringifyCollections to keep that order.
  */
-export async function readVariableCollections(): Promise<Map<string, OrderedCollection>> {
+export async function readVariableCollections(): Promise<ImportedVariables> {
 	const collections = await figma.variables.getLocalVariableCollectionsAsync();
 	const variablesByCollection = new Map<string, Variable[]>();
 	for (const collection of collections) {
@@ -37,30 +39,41 @@ export async function readVariableCollections(): Promise<Map<string, OrderedColl
 
 	const allVariables = [...variablesByCollection.values()].flat();
 	const byId = new Map(allVariables.map(v => [v.id, v]));
+	const paths = buildImportPaths(collections, allVariables);
 	const percentVariableIds = findPercentVariables(allVariables, byId);
 	const result = new Map<string, OrderedCollection>();
+	let skippedVariables = 0;
 	for (const collection of collections) {
 		const flatTokens = new Map<string, Token>();
 		for (const variable of variablesByCollection.get(collection.id) ?? []) {
-			// Figma uses '/' for groups; convert to dot-path for plugin JSON
-			const dotPath = variable.name.replace(/\//g, '.');
-			flatTokens.set(dotPath, await toToken(variable, collection, percentVariableIds.has(variable.id), byId));
+			const tokenType = FIGMA_TYPE_MAP[variable.resolvedType];
+			if (!tokenType) {
+				skippedVariables++;
+				continue;
+			}
+			flatTokens.set(toDotPath(variable), await toToken(variable, tokenType, collection, percentVariableIds.has(variable.id), byId, paths));
 		}
 		result.set(collection.name, { tokens: nestifyFlatPathsOrdered(flatTokens), modeNames: collection.modes.map(mode => mode.name) });
 	}
-	return result;
+	return { collections: result, skippedVariables };
 }
 
-async function toToken(variable: Variable, collection: VariableCollection, asPercent: boolean, byId: Map<string, Variable>): Promise<Token> {
+async function toToken(
+	variable: Variable,
+	tokenType: TokenType,
+	collection: VariableCollection,
+	asPercent: boolean,
+	byId: Map<string, Variable>,
+	paths: ImportPaths
+): Promise<Token> {
 	const modes: ModeValues = {};
 	for (const mode of collection.modes) {
-		const context: ImportContext = { byId, collectionId: collection.id, modeId: mode.modeId };
+		const context: ImportContext = { byId, collectionId: collection.id, modeId: mode.modeId, paths };
 		modes[mode.name] = await formatValue(variable.valuesByMode[mode.modeId], variable.resolvedType, asPercent, context);
 	}
 
-	const tokenType = FIGMA_TYPE_MAP[variable.resolvedType];
 	const token: Token = {
-		$type: (tokenType === 'color' || tokenType === 'number' || tokenType === 'string') ? tokenType : 'string',
+		$type: tokenType,
 		$value: condenseModeValues(modes),
 	};
 
@@ -125,10 +138,7 @@ async function formatValue(value: VariableValue, type: VariableResolvedDataType,
 
 	if (value !== null && typeof value === 'object' && 'type' in value && value.type === 'VARIABLE_ALIAS') {
 		const target = await figma.variables.getVariableByIdAsync(value.id);
-		if (!target) return '';
-
-		// Convert Figma slash-path to dot-path for plugin alias syntax
-		return `{${target.name.replace(/\//g, '.')}}`;
+		return `{${target ? toReferencePath(target, context.paths) : unresolvedPath(value.id)}}`;
 	}
 
 	switch (type) {
@@ -157,10 +167,8 @@ async function formatValue(value: VariableValue, type: VariableResolvedDataType,
  * as the plugin's alpha() syntax: `alpha({token}, 50%)` for a literal percentage, or
  * `alpha({token}, {opacityToken})` when the opacity is itself a variable, so that link survives.
  *
- * Paths are bare, without their collection, matching how plain aliases are imported above.
- * That inherits their ambiguity when the same path exists in two collections, which
- * validation reports on Apply; qualifying only composed colours would make the two kinds of
- * reference behave differently in the same file, which is harder to explain.
+ * Paths are written like those of plain aliases above: with the collection only when the bare
+ * path would be ambiguous. See toReferencePath.
  */
 async function formatComposedColor(parts: ComposedColorParts, context: ImportContext): Promise<string> {
 	if (parts.color.kind === 'rgb') {
@@ -169,18 +177,18 @@ async function formatComposedColor(parts: ComposedColorParts, context: ImportCon
 
 	// Reference what really provides the colour: Figma replaces a base's alpha, so a chain of
 	// composed colours paints its root's colour at this value's opacity. See findComposedRoot.
-	const colorPath = await referencePath(findComposedRoot(parts.color.id, context));
+	const colorPath = await referencePath(findComposedRoot(parts.color.id, context), context.paths);
 	const amount = parts.opacity.kind === 'percent'
 		? `${parts.opacity.value}%`
-		: `{${await referencePath(parts.opacity.id)}}`;
+		: `{${await referencePath(parts.opacity.id, context.paths)}}`;
 
 	return `alpha({${colorPath}}, ${amount})`;
 }
 
 /** Dot-path of a referenced variable, or a placeholder the validator will flag if it is missing. */
-async function referencePath(variableId: string): Promise<string> {
+async function referencePath(variableId: string, paths: ImportPaths): Promise<string> {
 	const variable = await figma.variables.getVariableByIdAsync(variableId);
-	return variable ? variable.name.replace(/\//g, '.') : `${UNRESOLVED_REFERENCE_PREFIX}${variableId}`;
+	return variable ? toReferencePath(variable, paths) : unresolvedPath(variableId);
 }
 
 /**

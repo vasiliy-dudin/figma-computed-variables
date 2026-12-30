@@ -31,16 +31,12 @@ export const TYPE_MAP: Record<string, FigmaVariableType> = {
 	// 'lineHeight': 'FLOAT',
 };
 
-// Reverse mapping: Figma type → Token type. Keyed by the full VariableResolvedDataType
-// (not the narrower FigmaVariableType above), since a variable can resolve to any of
-// Figma's types even though the plugin can only create the ones in TYPE_MAP.
-export const FIGMA_TYPE_MAP: Record<VariableResolvedDataType, string> = {
+// Reverse mapping: Figma type → Token type. Types missing here (BOOLEAN, EASING, TIMING) have
+// no token type that Apply could write back, so Import skips their variables.
+export const FIGMA_TYPE_MAP: Partial<Record<VariableResolvedDataType, import('./types').TokenType>> = {
 	'COLOR': 'color',
 	'FLOAT': 'number',
 	'STRING': 'string',
-	'BOOLEAN': 'string', // Map to string for now
-	'EASING': 'string', // Map to string for now
-	'TIMING': 'string', // Map to string for now
 };
 
 export interface ExampleOptions {
@@ -103,9 +99,6 @@ export function generateExampleJSON(options: ExampleOptions): import('./types').
 	};
 }
 
-// Supported math operators for expressions
-export const MATH_OPERATORS = ['+', '-', '*', '/', '(', ')'];
-
 // Regex patterns for expression parsing
 export const PATTERNS = {
 	bareAlias: /^\{([^}]+)\}$/,
@@ -125,8 +118,5 @@ export const PATTERNS = {
 	tokenReference: /\{([^}]+)\}/g,
 	signedUnitNumber: /^[-+]?\d*\.?\d+(?:%|deg)$/,
 	oklchColor: /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/,
-	hexColor: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
-	rgbColor: /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/,
-	rgbaColor: /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/,
 };
 

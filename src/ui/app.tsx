@@ -4,7 +4,7 @@ import { JsonEditor } from "@ui/components/JsonEditor";
 import { Toolbar } from "@ui/components/Toolbar";
 import { ErrorDisplay } from "@ui/components/ErrorDisplay";
 import { ApplyNotice } from "@ui/components/ApplyNotice";
-import { applyNoticeFor } from "@ui/applyNotice";
+import { applyNoticeFor, importNoticeFor } from "@ui/applyNotice";
 import type { ApplyNoticeContent } from "@ui/applyNotice";
 import { Footer } from "@ui/components/Footer";
 import { EmptyState } from "@ui/components/EmptyState";
@@ -26,7 +26,10 @@ const SAVE_ERROR_MESSAGE = 'Your latest changes are not saved. Copy the JSON to 
 
 function App() {
 	const [jsonText, setJsonText] = useState<string>("");
-	const [errors, setErrors] = useState<ValidationError[]>([]);
+	// Problems in the text itself; they block Apply until the text is fixed.
+	const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
+	// What the last Apply or Import failed on. The cause may be in Figma, so Apply can be retried.
+	const [actionErrors, setActionErrors] = useState<ValidationError[]>([]);
 	const [applyNotice, setApplyNotice] = useState<ApplyNoticeContent | null>(null);
 	const [tokenCount, setTokenCount] = useState(0);
 	const [collectionCount, setCollectionCount] = useState(0);
@@ -36,6 +39,7 @@ function App() {
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
 	const [storageError, setStorageError] = useState<string | null>(null);
 	const autosave = useAutosave(jsonText, handleAutosave);
+	const errors = [...validationErrors, ...actionErrors];
 
 	function showToast(message: string): void {
 		setToastState({ message, id: Date.now() });
@@ -61,23 +65,23 @@ function App() {
 				case 'IMPORT_SUCCESS':
 					setJsonText(msg.jsonText);
 					updateStats(msg.json);
-					setErrors([]);
-					setApplyNotice(null);
+					setActionErrors([]);
+					setApplyNotice(importNoticeFor(msg.skippedVariables));
 					showToast('Variables imported');
 					break;
 
 				case 'IMPORT_ERROR':
-					setErrors([{ collection: 'import', token: '', errorType: 'schema', message: msg.error }]);
+					setActionErrors([{ collection: 'import', token: '', errorType: 'schema', message: msg.error }]);
 					break;
 
 				case 'APPLY_SUCCESS':
-					setErrors([]);
+					setActionErrors([]);
 					setApplyNotice(applyNoticeFor(msg.preservedComposedColors, msg.rejectedComposedColors));
 					showToast(APPLIED_MESSAGE);
 					break;
 
 				case 'APPLY_ERROR':
-					setErrors(msg.errors);
+					setActionErrors(msg.errors);
 					setApplyNotice(null);
 					break;
 
@@ -108,8 +112,9 @@ function App() {
 
 	// Validate JSON when it changes
 	useEffect(() => {
+		setActionErrors([]);
 		if (jsonText.trim() === '') {
-			setErrors([]);
+			setValidationErrors([]);
 			setTokenCount(0);
 			setCollectionCount(0);
 			return;
@@ -120,13 +125,13 @@ function App() {
 			const result = validate(parsed);
 
 			if (result.valid) {
-				setErrors([]);
+				setValidationErrors([]);
 				updateStats(result.data);
 			} else {
-				setErrors(result.errors);
+				setValidationErrors(result.errors);
 			}
 		} catch (err) {
-			setErrors([{
+			setValidationErrors([{
 				collection: 'json',
 				token: '',
 				errorType: 'syntax',
@@ -168,7 +173,7 @@ function App() {
 			JSON.parse(jsonText);
 			sendToPlugin({ type: 'APPLY_TO_VARIABLES', jsonText });
 		} catch (err) {
-			setErrors([{
+			setActionErrors([{
 				collection: 'json',
 				token: '',
 				errorType: 'syntax',
@@ -222,7 +227,7 @@ function App() {
 			<Toolbar
 				onImport={handleImport}
 				onApply={handleApply}
-				hasErrors={errors.length > 0}
+				hasErrors={validationErrors.length > 0}
 				isEmpty={jsonText.trim() === ''}
 				applyStatus={applyStatus}
 				onOpenDocsDropdown={handleOpenDocsDropdown}

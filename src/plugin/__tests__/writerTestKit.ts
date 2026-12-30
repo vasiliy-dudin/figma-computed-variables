@@ -127,9 +127,11 @@ export interface EmptyFileCollection {
 	modes: { modeId: string; name: string }[];
 	variableIds: string[];
 	addMode: (name: string) => string;
+	renameMode: (modeId: string, newName: string) => void;
 }
 
-export function activateEmptyFileMock(): { collections: EmptyFileCollection[]; variables: Map<string, EmptyFileVariable> } {
+/** `modeLimit` is how many modes the plan allows per collection; Figma refuses more. */
+export function activateEmptyFileMock(modeLimit = Infinity): { collections: EmptyFileCollection[]; variables: Map<string, EmptyFileVariable> } {
 	const collections: EmptyFileCollection[] = [];
 	const variables = new Map<string, EmptyFileVariable>();
 	let nextId = 0;
@@ -142,9 +144,15 @@ export function activateEmptyFileMock(): { collections: EmptyFileCollection[]; v
 			modes,
 			variableIds: [],
 			addMode: (modeName: string) => {
+				if (modes.length >= modeLimit) throw new Error(`in addMode: Limited to ${modeLimit} modes only`);
 				const modeId = 'M' + nextId++;
 				modes.push({ modeId, name: modeName });
 				return modeId;
+			},
+			renameMode: (modeId: string, newName: string) => {
+				const mode = modes.find(m => m.modeId === modeId);
+				if (!mode) throw new Error(`in renameMode: no mode ${modeId}`);
+				mode.name = newName;
 			},
 		};
 		collections.push(collection);

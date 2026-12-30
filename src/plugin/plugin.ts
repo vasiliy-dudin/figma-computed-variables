@@ -43,8 +43,13 @@ async function bootstrap() {
 		try {
 			switch (msg.type) {
 				case 'IMPORT_VARIABLES': {
-					const collections = await readVariableCollections();
-					sendToUI({ type: 'IMPORT_SUCCESS', json: toTokenJSON(collections), jsonText: stringifyCollections(collections) });
+					const { collections, skippedVariables } = await readVariableCollections();
+					sendToUI({
+						type: 'IMPORT_SUCCESS',
+						json: toTokenJSON(collections),
+						jsonText: stringifyCollections(collections),
+						skippedVariables,
+					});
 					break;
 				}
 
@@ -68,6 +73,8 @@ async function bootstrap() {
 			console.error("Error handling message:", err);
 			if (msg.type === 'SAVE_JSON') {
 				sendToUI({ type: 'SAVE_ERROR' });
+			} else if (msg.type === 'IMPORT_VARIABLES') {
+				sendToUI({ type: 'IMPORT_ERROR', error: err instanceof Error ? err.message : String(err) });
 			} else {
 				sendToUI({
 					type: 'APPLY_ERROR',

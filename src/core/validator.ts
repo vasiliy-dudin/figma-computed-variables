@@ -3,6 +3,9 @@ import { createTokenMap, detectAmbiguousAliases, extractTokenReferences, flatten
 import { PATTERNS } from './constants';
 import { matchAmountExpression } from './parser';
 import { amountSyntaxError } from './amountExpression';
+import { CircularDependencyError } from './circularDependencyError';
+import { findNestedTokens } from './nestedTokens';
+import { validateValues } from './valueChecks';
 import { ZodIssue } from 'zod';
 
 const SCALAR_MODE_SENTINEL = '';
@@ -163,6 +166,7 @@ export function validate(data: unknown):
 	// 2. Reference validation
 	const referenceErrors = validateReferences(tokenJson, tokenMap);
 	const modifierSyntaxErrors = validateModifierSyntax(tokenJson, tokenMap);
+	const valueErrors = [...findNestedTokens(data), ...validateValues(tokenJson)];
 	
 	// 3. Circular dependency detection
 	const circularErrors = detectCircularDependencies(tokenJson, tokenMap);
@@ -170,23 +174,13 @@ export function validate(data: unknown):
 	// 4. Ambiguous alias detection
 	const ambiguousErrors = detectAmbiguousAliases(tokenJson);
 
-	const allErrors = [...referenceErrors, ...modifierSyntaxErrors, ...circularErrors, ...ambiguousErrors];
+	const allErrors = [...referenceErrors, ...modifierSyntaxErrors, ...valueErrors, ...circularErrors, ...ambiguousErrors];
 	
 	if (allErrors.length > 0) {
 		return { valid: false, errors: allErrors };
 	}
 	
 	return { valid: true, data: tokenJson };
-}
-
-/**
- * Custom error for circular dependencies
- */
-export class CircularDependencyError extends Error {
-	constructor(message: string) {
-		super(message);
-		this.name = 'CircularDependencyError';
-	}
 }
 
 function validateModifierSyntax(json: TokenJSON, tokenMap: TokenMap): ValidationError[] {

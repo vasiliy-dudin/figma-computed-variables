@@ -124,6 +124,6 @@ describe('applyToVariables — written order', () => {
 		expect(file.collections.map(c => c.name)).toEqual(['semantic', '2024']);
 		const semantic = file.collections[0];
 		expect(semantic.variableIds.map(id => file.variables.get(id)?.name)).toEqual(['gray/base', 'gray/100']);
-		expect(semantic.modes.map(m => m.name)).toEqual(['Mode 1', 'Wide', '2']);
+		expect(semantic.modes.map(m => m.name)).toEqual(['Wide', '2']);
 	});
 });

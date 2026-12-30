@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyNoticeFor } from '../applyNotice';
+import { applyNoticeFor, importNoticeFor } from '../applyNotice';
 
 describe('applyNoticeFor', () => {
 	it('shows nothing when Apply did exactly what was asked', () => {
@@ -26,5 +26,16 @@ describe('applyNoticeFor', () => {
 		expect(notice?.notes).toHaveLength(2);
 		expect(notice?.notes[0]).toMatch(/^1 alpha\(\) value saved/);
 		expect(notice?.notes[1]).toMatch(/^Kept 2 opacity-reference values/);
+	});
+});
+
+describe('importNoticeFor', () => {
+	it('says nothing when every variable was imported', () => {
+		expect(importNoticeFor(0)).toBeNull();
+	});
+
+	it('says how many variables were skipped, without a warning', () => {
+		expect(importNoticeFor(1)?.notes[0]).toContain('Skipped 1 variable of');
+		expect(importNoticeFor(3)).toMatchObject({ isWarning: false, notes: [expect.stringContaining('Skipped 3 variables of')] });
 	});
 });

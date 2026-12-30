@@ -89,9 +89,9 @@ describe('buildVariableIndex — lookup rules', () => {
 		expect(index.find('tokens.spacing.base')).toBe(SPACING);
 	});
 
-	it('keeps the pre-existing limitation for a collection name that contains a dot', async () => {
+	it('resolves a path prefixed with a collection name that contains a dot', async () => {
 		const { index } = await indexOver([collection('C1', 'my.system', [PRIMARY])], [PRIMARY]);
-		expect(index.find('my.system.color.primary')).toBeNull();
+		expect(index.find('my.system.color.primary')).toBe(PRIMARY);
 	});
 
 	it('returns null for an unknown path', async () => {
