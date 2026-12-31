@@ -106,10 +106,16 @@ export function locateError(error: ValidationError, { paths, syntaxError }: Json
 
 function narrowToCulprit(range: TextRange, culprit: string | undefined, jsonText: string): TextRange {
 	if (!culprit) return range;
+	const written = escapeForJson(culprit);
 	// The last one: an amount comes after the token, whose name may hold the same digits.
-	const index = jsonText.slice(range.from, range.to).lastIndexOf(culprit);
+	const index = jsonText.slice(range.from, range.to).lastIndexOf(written);
 	if (index === -1) return range;
-	return { from: range.from + index, to: range.from + index + culprit.length };
+	return { from: range.from + index, to: range.from + index + written.length };
+}
+
+/** Returns the text as it stands inside a JSON string, without the quotes around it. */
+export function escapeForJson(text: string): string {
+	return JSON.stringify(text).slice(1, -1);
 }
 
 /** Returns the 1-based line of a position. */

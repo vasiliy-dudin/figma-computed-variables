@@ -2,7 +2,7 @@ import { h } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { Button, IconWarning16 } from '@create-figma-plugin/ui';
 import { ValidationError } from '@core/types';
-import { fixLabel } from '@ui/editor/problemMarks';
+import { repairFor } from '@ui/editor/problemMarks';
 import { findPositions, lineNumberAt, locateError } from '@ui/editor/tokenPositions';
 import type { TextRange } from '@ui/editor/tokenPositions';
 import { pluralize } from '@ui/pluralize';
@@ -27,7 +27,7 @@ export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor,
 			<ul class="problems-list">
 				{errors.map((error, i) => {
 					const range = locateError(error, positions, jsonText);
-					const fix = range && fixLabel(error);
+					const repair = range && repairFor(error, range, jsonText);
 					const place = describePlace(error, range && lineNumberAt(jsonText, range.from));
 					return (
 						<li key={i} class="problem-row">
@@ -38,7 +38,7 @@ export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor,
 									{place && <span class="problem-place">{place}</span>}
 								</span>
 							</button>
-							{fix && <Button secondary onClick={() => onFix(range, error.replacement ?? '')}>{fix}</Button>}
+							{repair && <Button secondary onClick={() => onFix(range, repair.text)}>{repair.label}</Button>}
 						</li>
 					);
 				})}
