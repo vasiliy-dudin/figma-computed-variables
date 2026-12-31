@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Modal, Textbox } from '@create-figma-plugin/ui';
 import type { EditorView } from '@codemirror/view';
 import type { RefObject } from 'preact';
-import { applyRename, countReferences, describeNameProblem, planRename } from '@ui/editor/tokenRename';
+import { applyRename, countReferences, describeNameProblem, isSameRename, planRename } from '@ui/editor/tokenRename';
 import type { RenamePlan, RenameTarget } from '@ui/editor/tokenRename';
 import { onPluginMessage, sendToPlugin } from '@ui/messaging';
 import { pluralize } from '@ui/pluralize';
@@ -15,7 +15,7 @@ interface RenameModalProps {
 	viewRef: RefObject<EditorView | null>;
 	onClose: () => void;
 	onRenamed: (newPath: string) => void;
-	/** Figma refused to rename a variable after undo or redo, when this window is closed. */
+	/** Figma refused to rename a variable after undo or redo, not from this window. */
 	onUndoFailed: (message: string) => void;
 }
 
@@ -35,15 +35,18 @@ export function RenameModal({ target, jsonText, viewRef, onClose, onRenamed, onU
 		return onPluginMessage((msg) => {
 			if (msg.type !== 'RENAME_SUCCESS' && msg.type !== 'RENAME_ERROR') return;
 			const plan = pendingPlanRef.current;
+			if (!plan || !isSameRename(plan.rename, msg.rename)) {
+				if (msg.type === 'RENAME_ERROR') onUndoFailed(msg.error);
+				return;
+			}
 			pendingPlanRef.current = null;
 			setIsRenaming(false);
 
 			if (msg.type === 'RENAME_ERROR') {
-				if (plan) setFigmaProblem(msg.error);
-				else onUndoFailed(msg.error);
+				setFigmaProblem(msg.error);
 				return;
 			}
-			if (!plan || !viewRef.current) return;
+			if (!viewRef.current) return;
 			applyRename(viewRef.current, plan);
 			onRenamed(plan.rename.to);
 		});

@@ -139,6 +139,11 @@ export function followUndoneRenames(onRename: (rename: TokenRename) => void): Ex
 	});
 }
 
+/** Returns whether both give the same token the same new name. */
+export function isSameRename(a: TokenRename, b: TokenRename): boolean {
+	return a.collection === b.collection && a.from === b.from && a.to === b.to;
+}
+
 function reverse({ collection, from, to }: TokenRename): TokenRename {
 	return { collection, from: to, to: from };
 }

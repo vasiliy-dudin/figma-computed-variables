@@ -142,7 +142,7 @@ UI                          Plugin
 - `APPLY_ERROR` — validation errors
 - `SAVE_SUCCESS` — the text is stored; the footer shows "Saved" once the newest text is
 - `SAVE_ERROR` — storage failed
-- `RENAME_SUCCESS` — the variable has the new name, or the token was never applied
+- `RENAME_SUCCESS` — the variable has the new name, or the token was never applied. Both answers repeat the rename, so that an answer to undo is not taken for one to the rename window
 - `RENAME_ERROR` — Figma has another variable with that name, or refused
 - `LOAD_JSON` — restored from storage: the saved text and its TokenJSON (`null` if the text is not valid token JSON)
 - `LOAD_ERROR` — the stored entry could not be read

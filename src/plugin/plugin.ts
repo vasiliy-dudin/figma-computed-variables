@@ -71,7 +71,7 @@ async function bootstrap() {
 
 				case 'RENAME_VARIABLE': {
 					await enqueueVariableWrite(() => renameVariable(msg.rename));
-					sendToUI({ type: 'RENAME_SUCCESS' });
+					sendToUI({ type: 'RENAME_SUCCESS', rename: msg.rename });
 					break;
 				}
 
@@ -87,7 +87,7 @@ async function bootstrap() {
 			} else if (msg.type === 'IMPORT_VARIABLES') {
 				sendToUI({ type: 'IMPORT_ERROR', error: err instanceof Error ? err.message : String(err) });
 			} else if (msg.type === 'RENAME_VARIABLE') {
-				sendToUI({ type: 'RENAME_ERROR', error: err instanceof Error ? err.message : String(err) });
+				sendToUI({ type: 'RENAME_ERROR', rename: msg.rename, error: err instanceof Error ? err.message : String(err) });
 			} else {
 				sendToUI({
 					type: 'APPLY_ERROR',

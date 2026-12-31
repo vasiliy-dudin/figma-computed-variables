@@ -107,7 +107,7 @@ describe('plugin messages — rename', () => {
 		void handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText: textWith('space') });
 		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(2));
 
-		expect(sentOfType(sent, 'RENAME_SUCCESS')).toHaveLength(1);
+		expect(sentOfType(sent, 'RENAME_SUCCESS').map(message => message.rename)).toEqual([{ collection: 'base', from: 'gap', to: 'space' }]);
 		expect([...file.variables.values()].map(variable => variable.name)).toEqual(['space']);
 	});
 
@@ -120,7 +120,7 @@ describe('plugin messages — rename', () => {
 		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(1));
 
 		await handleMessage({ type: 'RENAME_VARIABLE', rename: { collection: 'base', from: 'a', to: 'b' } });
-		expect(sentOfType(sent, 'RENAME_ERROR')).toHaveLength(1);
+		expect(sentOfType(sent, 'RENAME_ERROR').map(message => message.rename)).toEqual([{ collection: 'base', from: 'a', to: 'b' }]);
 
 		await handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText });
 		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(2));

@@ -29,8 +29,9 @@ export type PluginToUIMessage =
 	| { type: 'APPLY_ERROR'; errors: ValidationError[] }
 	| { type: 'SAVE_SUCCESS' }
 	| { type: 'SAVE_ERROR' }
-	| { type: 'RENAME_SUCCESS' }
-	| { type: 'RENAME_ERROR'; error: string }
+	// The rename comes back in the answer, because undo can send one while another is on its way.
+	| { type: 'RENAME_SUCCESS'; rename: TokenRename }
+	| { type: 'RENAME_ERROR'; rename: TokenRename; error: string }
 	| { type: 'LOAD_JSON'; saved: SavedTokens | null }
 	| { type: 'LOAD_ERROR' }
 	// variableCount is 0 when showStartScreen is false: nothing needs it then.
