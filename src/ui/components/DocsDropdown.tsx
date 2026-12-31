@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import menuStyles from '@create-figma-plugin/ui/css/menu.module.css';
 
 interface DocLink {
 	label: string;
@@ -36,19 +37,18 @@ export function DocsDropdown({ isOpen, onClose }: DocsDropdownProps) {
 	if (!isOpen) return null;
 
 	return (
-		<div ref={dropdownRef} class="dropdown">
-			<div class="dropdown-inner">
-				{DOC_LINKS.map((link) => (
-					<a
-						href={link.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="dropdown-link"
-					>
-						{link.label}
-					</a>
-				))}
-			</div>
+		<div ref={dropdownRef} class={`${menuStyles.menu} docs-menu`}>
+			{DOC_LINKS.map((link) => (
+				<a
+					key={link.url}
+					href={link.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class={`${menuStyles.optionValue} docs-menu-link`}
+				>
+					{link.label}
+				</a>
+			))}
 		</div>
 	);
 }

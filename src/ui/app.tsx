@@ -1,5 +1,6 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { EditorView } from "@codemirror/view";
 import { JsonEditor } from "@ui/components/JsonEditor";
 import { Toolbar } from "@ui/components/Toolbar";
 import { ErrorDisplay } from "@ui/components/ErrorDisplay";
@@ -7,15 +8,19 @@ import { ApplyNotice } from "@ui/components/ApplyNotice";
 import { applyNoticeFor, importNoticeFor } from "@ui/applyNotice";
 import type { ApplyNoticeContent } from "@ui/applyNotice";
 import { Footer } from "@ui/components/Footer";
+import { Header } from "@ui/components/Header";
 import { EmptyState } from "@ui/components/EmptyState";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
 import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
+import { showRange } from "@ui/editor/showRange";
+import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
 import { useAutosave } from "@ui/useAutosave";
+import { useToast } from "@ui/useToast";
+import { validateText } from "@ui/validateText";
 import { generateExampleJSON } from "@core/constants";
 import type { ExampleOptions } from "@core/constants";
 import { countTokens } from "@core/tokenUtils";
-import { validate } from "@core/validator";
 import type { TokenJSON, ValidationError } from "@core/types";
 import { sendToPlugin, onPluginMessage } from "@ui/messaging";
 import type { ApplyStatus } from "@core/messages";
@@ -34,16 +39,13 @@ function App() {
 	const [tokenCount, setTokenCount] = useState(0);
 	const [collectionCount, setCollectionCount] = useState(0);
 	const [showEmptyState, setShowEmptyState] = useState(false);
-	const [toastState, setToastState] = useState<{ message: string; id: number } | null>(null);
-	const [isDocsDropdownOpen, setIsDocsDropdownOpen] = useState(false);
+	const [toast, showToast] = useToast();
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
 	const [storageError, setStorageError] = useState<string | null>(null);
+	const editorViewRef = useRef<EditorView | null>(null);
 	const autosave = useAutosave(jsonText, handleAutosave);
-	const errors = [...validationErrors, ...actionErrors];
-
-	function showToast(message: string): void {
-		setToastState({ message, id: Date.now() });
-	}
+	const errors = useMemo(() => [...validationErrors, ...actionErrors], [validationErrors, actionErrors]);
+	const isEditorEmpty = jsonText.trim() === '';
 
 	// Listen for messages from plugin
 	useEffect(() => {
@@ -71,7 +73,7 @@ function App() {
 					break;
 
 				case 'IMPORT_ERROR':
-					setActionErrors([{ collection: 'import', token: '', errorType: 'schema', message: msg.error }]);
+					setActionErrors([{ collection: 'figma', token: '', errorType: 'schema', message: msg.error }]);
 					break;
 
 				case 'APPLY_SUCCESS':
@@ -103,41 +105,12 @@ function App() {
 		});
 	}, []);
 
-	// Clear toast after animation completes
-	useEffect(() => {
-		if (!toastState) return;
-		const timer = setTimeout(() => setToastState(null), 2000);
-		return () => clearTimeout(timer);
-	}, [toastState]);
-
 	// Validate JSON when it changes
 	useEffect(() => {
 		setActionErrors([]);
-		if (jsonText.trim() === '') {
-			setValidationErrors([]);
-			setTokenCount(0);
-			setCollectionCount(0);
-			return;
-		}
-
-		try {
-			const parsed = JSON.parse(jsonText);
-			const result = validate(parsed);
-
-			if (result.valid) {
-				setValidationErrors([]);
-				updateStats(result.data);
-			} else {
-				setValidationErrors(result.errors);
-			}
-		} catch (err) {
-			setValidationErrors([{
-				collection: 'json',
-				token: '',
-				errorType: 'syntax',
-				message: `JSON Parse Error: ${err instanceof Error ? err.message : String(err)}`
-			}]);
-		}
+		const { errors: textErrors, json } = validateText(jsonText);
+		setValidationErrors(textErrors);
+		if (json) updateStats(json);
 	}, [jsonText]);
 
 	function updateStats(json: TokenJSON) {
@@ -145,12 +118,8 @@ function App() {
 		setCollectionCount(Object.keys(json).length);
 	}
 
-	function handleOpenDocsDropdown(): void {
-		setIsDocsDropdownOpen(true);
-	}
-
-	function handleCloseDocsDropdown(): void {
-		setIsDocsDropdownOpen(false);
+	function withEditor(action: (view: EditorView) => void): void {
+		if (editorViewRef.current) action(editorViewRef.current);
 	}
 
 	function handleLoadExample(options: ExampleOptions): void {
@@ -173,12 +142,7 @@ function App() {
 			JSON.parse(jsonText);
 			sendToPlugin({ type: 'APPLY_TO_VARIABLES', jsonText });
 		} catch (err) {
-			setActionErrors([{
-				collection: 'json',
-				token: '',
-				errorType: 'syntax',
-				message: `Cannot apply: ${err instanceof Error ? err.message : String(err)}`
-			}]);
+			setActionErrors([createJsonSyntaxError(`Cannot apply: ${err instanceof Error ? err.message : String(err)}`)]);
 		}
 	}
 
@@ -190,11 +154,11 @@ function App() {
 	if (showEmptyState) {
 		return (
 			<div class="layout-column">
+				<Header />
 				<EmptyState
 					onLoadExample={handleLoadExample}
 					onStartFromScratch={handleStartFromScratch}
 				/>
-				<Footer tokenCount={tokenCount} collectionCount={collectionCount} />
 				<ResizeHandle />
 			</div>
 		);
@@ -202,40 +166,34 @@ function App() {
 
 	return (
 		<div class="layout-column">
+			<Header />
+
 			<div class="layout-fill">
-				<JsonEditor value={jsonText} onChange={setJsonText} />
+				<JsonEditor value={jsonText} onChange={setJsonText} viewRef={editorViewRef} />
 			</div>
 
 			{errors.length > 0 && (
-				<div class="flex-shrink-0">
-					<ErrorDisplay errors={errors} />
-				</div>
+				<ErrorDisplay
+					errors={errors}
+					jsonText={jsonText}
+					isApplyBlocked={validationErrors.length > 0}
+					onShowInEditor={range => withEditor(view => showRange(view, range))}
+				/>
 			)}
 
-			{storageError && (
-				<div class="flex-shrink-0">
-					<StorageErrorBanner message={storageError} />
-				</div>
-			)}
+			{storageError && <StorageErrorBanner message={storageError} />}
 
-			{applyNotice && (
-				<div class="flex-shrink-0">
-					<ApplyNotice notice={applyNotice} onDismiss={() => setApplyNotice(null)} />
-				</div>
-			)}
+			{applyNotice && <ApplyNotice notice={applyNotice} onDismiss={() => setApplyNotice(null)} />}
 
 			<Toolbar
 				onImport={handleImport}
 				onApply={handleApply}
 				hasErrors={validationErrors.length > 0}
-				isEmpty={jsonText.trim() === ''}
+				isEmpty={isEditorEmpty}
 				applyStatus={applyStatus}
-				onOpenDocsDropdown={handleOpenDocsDropdown}
-				onCloseDocsDropdown={handleCloseDocsDropdown}
-				isDocsDropdownOpen={isDocsDropdownOpen}
 			/>
 
-			{toastState && <Toast key={toastState.id} message={toastState.message} />}
+			{toast && <Toast key={toast.id} message={toast.message} />}
 
 			<Footer tokenCount={tokenCount} collectionCount={collectionCount} />
 			<ResizeHandle />

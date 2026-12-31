@@ -1,28 +1,18 @@
-.dropdown {
-	position: absolute;
-	bottom: 100%;
-	left: 0;
-	margin-bottom: var(--space-4);
-	background-color: var(--figma-color-bg);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius-6);
-	box-shadow: var(--box-shadow-menu);
-	z-index: var(--z-index-1);
-	min-width: 180px;
+/* Only the position: the look comes from the package's menu styles. */
+.docs-menu {
+	top: calc(100% + var(--space-4));
 }
 
-.dropdown-inner {
-	padding: var(--space-4);
-}
-
-.dropdown-link {
+.docs-menu .docs-menu-link {
 	display: block;
-	padding: var(--space-8) var(--space-12);
-	border-radius: var(--border-radius-4);
-	font-size: 13px;
+	padding-left: var(--space-12);
+	color: inherit;
+	font-size: var(--font-size-base);
 	text-decoration: none;
 }
 
-.dropdown-link:hover {
-	background-color: var(--color-bg-secondary);
+.docs-menu .docs-menu-link:hover,
+.docs-menu .docs-menu-link:focus-visible {
+	background-color: var(--figma-color-bg-brand);
+	outline: 0;
 }

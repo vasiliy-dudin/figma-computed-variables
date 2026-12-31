@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { Banner } from '@create-figma-plugin/ui';
+import { Banner, IconInfo16, IconWarning16 } from '@create-figma-plugin/ui';
 import type { ApplyNoticeContent } from '@ui/applyNotice';
 
 interface ApplyNoticeProps {
@@ -14,7 +14,7 @@ interface ApplyNoticeProps {
 export function ApplyNotice({ notice, onDismiss }: ApplyNoticeProps) {
 	return (
 		<div class="error-display">
-			<Banner icon={notice.isWarning ? '⚠' : 'ℹ'} variant={notice.isWarning ? 'warning' : undefined}>
+			<Banner icon={notice.isWarning ? <IconWarning16 /> : <IconInfo16 />} variant={notice.isWarning ? 'warning' : undefined}>
 				<ul class="error-list">
 					{notice.notes.map((note, i) => (
 						<li key={i} class="error-list-item">{note}</li>

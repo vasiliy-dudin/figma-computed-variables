@@ -1,28 +1,51 @@
 import { h } from 'preact';
-import { Banner } from '@create-figma-plugin/ui';
+import { useMemo } from 'preact/hooks';
+import { IconWarning16 } from '@create-figma-plugin/ui';
 import { ValidationError } from '@core/types';
+import { findPositions, lineNumberAt, locateError } from '@ui/editor/tokenPositions';
+import type { TextRange } from '@ui/editor/tokenPositions';
+import { pluralize } from '@ui/pluralize';
 
 interface ErrorDisplayProps {
 	errors: ValidationError[];
+	jsonText: string;
+	/** Whether Apply waits for these errors, or can be tried again as it is. */
+	isApplyBlocked: boolean;
+	onShowInEditor: (range: TextRange) => void;
 }
 
-export function ErrorDisplay({ errors }: ErrorDisplayProps) {
-	if (errors.length === 0) return null;
+/** Problems in the JSON, or from the last Apply or Import. A click shows the place in the editor. */
+export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor }: ErrorDisplayProps) {
+	const positions = useMemo(() => findPositions(jsonText), [jsonText]);
+	const count = pluralize(errors.length, 'problem');
 
 	return (
-		<div class="error-display">
-			<Banner icon="⚠" variant="warning">
-				<strong>Errors ({errors.length})</strong>
-				<ul class="error-list">
-					{errors.map((error, i) => (
-						<li key={i} class="error-list-item">
-							<strong>{error.collection}</strong>
-							{error.token && `, token "${error.token}"`}
-							{error.mode && ` (${error.mode})`}: {error.message}
+		<section class="problems">
+			<h2 class="problems-heading">{isApplyBlocked ? `Fix ${count} to apply` : count}</h2>
+			<ul class="problems-list">
+				{errors.map((error, i) => {
+					const range = locateError(error, positions, jsonText);
+					const place = describePlace(error, range && lineNumberAt(jsonText, range.from));
+					return (
+						<li key={i} class="problem-row">
+							<button type="button" class="problem" disabled={!range} onClick={() => range && onShowInEditor(range)}>
+								<span class="problem-icon"><IconWarning16 /></span>
+								<span class="problem-text">
+									<span class="problem-message">{error.message}</span>
+									{place && <span class="problem-place">{place}</span>}
+								</span>
+							</button>
 						</li>
-					))}
-				</ul>
-			</Banner>
-		</div>
+					);
+				})}
+			</ul>
+		</section>
 	);
+}
+
+/** Only a place found in the text is named: "figma" and "unknown" stand for no collection at all. */
+function describePlace(error: ValidationError, line: number | null): string {
+	if (line === null) return '';
+	if (error.token === '') return `Line ${line}`;
+	return `Line ${line}, ${error.collection}.${error.token}${error.mode ? ` (${error.mode})` : ''}`;
 }

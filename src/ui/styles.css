@@ -2,12 +2,13 @@
 
 @import './styles/global.css';
 @import './styles/layout.css';
+@import './styles/header.css';
 @import './styles/toolbar.css';
 @import './styles/error-display.css';
+@import './styles/problems.css';
 @import './styles/footer.css';
 @import './styles/empty-state.css';
 @import './styles/dropdown.css';
 @import './styles/resize-handle.css';
 @import './styles/modal.css';
-@import './styles/status-bar.css';
 @import './styles/toast.css';

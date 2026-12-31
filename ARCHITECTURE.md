@@ -46,13 +46,19 @@ src/
 │   ├── ui.ts             # UI initialization
 │   ├── autosave.ts       # When the editor text is saved (delay, retry after a failure)
 │   ├── useAutosave.ts    # Connects autosave.ts to the editor text and window focus
+│   ├── editor/           # CodeMirror extensions and helpers
+│   │   ├── editorTheme.ts    # Editor colours, dark in both Figma themes
+│   │   ├── jsonHighlight.ts  # Colours for token names, service keys, references
+│   │   ├── tokenPositions.ts # Where an error's token is written in the text
+│   │   ├── showRange.ts      # Selects or replaces a place and scrolls to it
+│   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
 │       ├── JsonEditor.tsx
+│       ├── Header.tsx
 │       ├── Toolbar.tsx
 │       ├── ImportConfirmModal.tsx
 │       ├── ErrorDisplay.tsx
-│       ├── StorageErrorBanner.tsx
-│       └── StatusBar.tsx
+│       └── StorageErrorBanner.tsx
 │
 ├── core/                 # Shared logic (used by both)
 │   ├── types.ts         # Zod schemas, TypeScript types

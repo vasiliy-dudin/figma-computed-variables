@@ -1,7 +1,14 @@
 import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Button, Modal } from '@create-figma-plugin/ui';
+import { Button, Checkbox, Modal, RadioButtons, Stack } from '@create-figma-plugin/ui';
 import type { ExampleOptions } from '@core/constants';
+
+type ModeCount = ExampleOptions['modeCount'];
+
+const MODE_OPTIONS: { value: ModeCount; children: string }[] = [
+	{ value: '1', children: '1 mode' },
+	{ value: '2', children: '2 modes' },
+];
 
 interface ExampleConfigModalProps {
 	open: boolean;
@@ -10,7 +17,7 @@ interface ExampleConfigModalProps {
 }
 
 export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigModalProps) {
-	const [modeCount, setModeCount] = useState<'1' | '2'>('1');
+	const [modeCount, setModeCount] = useState<ModeCount>('1');
 	const [includeDescription, setIncludeDescription] = useState(false);
 	const [includeScope, setIncludeScope] = useState(false);
 
@@ -22,6 +29,11 @@ export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigMo
 			setIncludeScope(false);
 		}
 	}, [open]);
+
+	function handleModeChange(value: string): void {
+		const option = MODE_OPTIONS.find((candidate) => candidate.value === value);
+		if (option) setModeCount(option.value);
+	}
 
 	function handleConfirm(): void {
 		onConfirm({ modeCount, includeDescription, includeScope });
@@ -36,65 +48,24 @@ export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigMo
 			onOverlayClick={onClose}
 		>
 			<div class="modal-body">
+				<Stack space="medium">
+					<div class="section-label">Modes</div>
+					<RadioButtons options={MODE_OPTIONS} value={modeCount} onValueChange={handleModeChange} />
 
-				<SectionLabel>Modes</SectionLabel>
-				{(['1', '2'] as const).map((v) => (
-					<RadioItem
-						key={v}
-						label={v === '1' ? '1 mode' : '2 modes'}
-						checked={modeCount === v}
-						onChange={() => setModeCount(v)}
-					/>
-				))}
+					<div class="section-label">Optional fields</div>
+					<Checkbox value={includeDescription} onValueChange={setIncludeDescription}>
+						Include $description
+					</Checkbox>
+					<Checkbox value={includeScope} onValueChange={setIncludeScope}>
+						Include $scope
+					</Checkbox>
 
-				<SectionLabel>Optional fields</SectionLabel>
-				<CheckboxItem
-					label="Include $description"
-					checked={includeDescription}
-					onChange={setIncludeDescription}
-				/>
-				<CheckboxItem
-					label="Include $scope"
-					checked={includeScope}
-					onChange={setIncludeScope}
-				/>
-
-				<div class="modal-actions">
-					<Button secondary onClick={onClose}>Cancel</Button>
-					<Button onClick={handleConfirm}>OK</Button>
-				</div>
-
+					<div class="modal-actions">
+						<Button secondary onClick={onClose}>Cancel</Button>
+						<Button onClick={handleConfirm}>Load example</Button>
+					</div>
+				</Stack>
 			</div>
 		</Modal>
-	);
-}
-
-function SectionLabel({ children }: { children: string }) {
-	return (
-		<div class="section-label">{children}</div>
-	);
-}
-
-function RadioItem({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
-	return (
-		<div class="select-row" onClick={onChange}>
-			<div class={`radio-dot${checked ? ' radio-dot--checked' : ''}`} />
-			<span class="select-row-label">{label}</span>
-		</div>
-	);
-}
-
-function CheckboxItem({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-	return (
-		<div class="select-row" onClick={() => onChange(!checked)}>
-			<div class={`checkbox-box${checked ? ' checkbox-box--checked' : ''}`}>
-				{checked && (
-					<svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-						<path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-					</svg>
-				)}
-			</div>
-			<span class="select-row-label">{label}</span>
-		</div>
 	);
 }

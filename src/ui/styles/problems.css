@@ -1,0 +1,66 @@
+.problems {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	max-height: 40vh;
+	border-bottom: 1px solid var(--figma-color-border);
+}
+
+.problems-heading {
+	flex-shrink: 0;
+	padding: var(--space-12) var(--space-12) var(--space-4);
+	font-size: inherit;
+	font-weight: var(--font-weight-bold);
+}
+
+.problems-list {
+	margin: 0;
+	padding: 0 0 var(--space-4);
+	overflow-y: auto;
+	list-style: none;
+}
+
+.problem-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-8);
+	padding: 0 var(--space-12);
+}
+
+.problem-row:has(.problem:not(:disabled):is(:hover, :focus-visible)) {
+	background-color: var(--figma-color-bg-hover);
+}
+
+.problem {
+	display: flex;
+	flex: 1;
+	gap: var(--space-8);
+	min-width: 0;
+	padding: var(--space-4) 0;
+	color: var(--figma-color-text);
+	text-align: left;
+}
+
+.problem :is(div, span) {
+	cursor: inherit;
+}
+
+.problem-icon {
+	flex-shrink: 0;
+	padding-top: 2px;
+	color: var(--figma-color-icon-danger);
+}
+
+.problem-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.problem-message,
+.problem-place {
+	display: block;
+}
+
+.problem-place {
+	color: var(--figma-color-text-secondary);
+}

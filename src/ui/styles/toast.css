@@ -7,12 +7,11 @@
 
 .toast {
 	position: fixed;
-	bottom: 90px;
+	bottom: 100px;
 	left: 50%;
 	transform: translateX(-50%);
-	background: rgba(52, 168, 83, 0.9);
-	color: #fff;
-	font-size: var(--font-size-12);
+	background: var(--color-bg-menu);
+	color: var(--figma-color-text-onbrand);
 	padding: var(--space-8) var(--space-12);
 	border-radius: var(--border-radius-6);
 	pointer-events: none;

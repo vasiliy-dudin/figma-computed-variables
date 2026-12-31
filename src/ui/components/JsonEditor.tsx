@@ -3,17 +3,20 @@ import { useEffect, useRef } from 'preact/hooks';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { json } from '@codemirror/lang-json';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorState, Transaction } from '@codemirror/state';
+import type { RefObject } from 'preact';
+import { editorTheme } from '@ui/editor/editorTheme';
+import { jsonHighlight } from '@ui/editor/jsonHighlight';
 
 interface JsonEditorProps {
 	value: string;
 	onChange: (value: string) => void;
+	/** Filled with the editor, so that buttons outside it can show a line. */
+	viewRef: RefObject<EditorView | null>;
 }
 
-export function JsonEditor({ value, onChange }: JsonEditorProps) {
+export function JsonEditor({ value, onChange, viewRef }: JsonEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
-	const viewRef = useRef<EditorView | null>(null);
 
 	useEffect(() => {
 		if (!editorRef.current) return;
@@ -23,7 +26,8 @@ export function JsonEditor({ value, onChange }: JsonEditorProps) {
 			extensions: [
 				basicSetup,
 				json(),
-				oneDark,
+				editorTheme,
+				jsonHighlight,
 				keymap.of([
 					{
 						key: 'Tab',

@@ -1,25 +1,16 @@
 import { h } from 'preact';
+import { pluralize } from '@ui/pluralize';
 
 interface FooterProps {
 	tokenCount: number;
 	collectionCount: number;
 }
 
+/** Status only: a button here would sit next to the corner that resizes the window. */
 export function Footer({ tokenCount, collectionCount }: FooterProps) {
 	return (
 		<div class="footer">
-			<div>
-				{tokenCount} tokens | {collectionCount} collections
-			</div>
-			<div class="footer-links">
-				<a
-					href="https://github.com/vasiliy-dudin/figma-computed-variables/issues"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Report issue
-				</a>
-			</div>
+			{tokenCount > 0 && `${pluralize(tokenCount, 'token')}, ${pluralize(collectionCount, 'collection')}`}
 		</div>
 	);
 }

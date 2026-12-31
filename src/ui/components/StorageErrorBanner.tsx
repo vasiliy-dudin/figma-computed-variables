@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { Banner } from '@create-figma-plugin/ui';
+import { Banner, IconWarning16 } from '@create-figma-plugin/ui';
 
 interface StorageErrorBannerProps {
 	message: string;
@@ -9,7 +9,7 @@ interface StorageErrorBannerProps {
 export function StorageErrorBanner({ message }: StorageErrorBannerProps) {
 	return (
 		<div class="error-display">
-			<Banner icon="⚠" variant="warning">{message}</Banner>
+			<Banner icon={<IconWarning16 />} variant="warning">{message}</Banner>
 		</div>
 	);
 }

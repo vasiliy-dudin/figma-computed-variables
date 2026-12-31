@@ -11,5 +11,6 @@
 }
 
 .resize-handle svg {
+	fill: var(--figma-color-icon-secondary);
 	pointer-events: none;
 }

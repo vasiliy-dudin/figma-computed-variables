@@ -1,25 +1,37 @@
+/* The package's 11px text and 24px controls are too small for a window people read and type in. */
 :root {
 	--font-size-base: 14px;
+	--line-height-base: 20px;
+	--control-height: 32px;
 }
 
 body {
-	margin: 0;
-	padding: 0;
+	font-size: var(--font-size-base);
+	line-height: var(--line-height-base);
+}
+
+/* min-* because the package sets the exact height with a more specific selector. */
+button,
+input[type='text'] {
+	min-width: var(--control-height);
+	min-height: var(--control-height);
+}
+
+/* CodeMirror adds its own styles after these, so the selectors must be more specific than its two classes. */
+.editor-container .cm-editor {
+	height: 100%;
 	font-size: var(--font-size-base);
 }
 
-.cm-editor,
-.cm-editor .cm-content {
-	font-size: var(--font-size-base);
+.editor-container .cm-editor .cm-scroller {
+	font-family: var(--font-family-code);
 }
 
-button:hover,
-a:hover {
-	cursor: pointer;
-	opacity: 0.8;
+/* The package aligns these labels to 11px text; centre them for ours. */
+label {
+	align-items: center;
 }
 
-button {
-	height: var(--space-32) !important;
-	border-radius: 8px !important;
+label > input:is([type='checkbox'], [type='radio']) ~ div:last-child {
+	padding-top: 0;
 }
