@@ -141,6 +141,10 @@ export interface ValidationError {
 	mode?: string;
 	errorType: 'schema' | 'circular' | 'syntax' | 'reference' | 'collision';
 	message: string;
+	/** The wrong part of the value, exactly as written. */
+	culprit?: string;
+	/** What to write instead of the culprit, when there is one clear answer. */
+	replacement?: string;
 }
 
 // Result type for applyToVariables

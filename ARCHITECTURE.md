@@ -64,6 +64,8 @@ src/
 │   ├── resolver.ts      # Resolves an expression to a value in a mode
 │   ├── arithmetic.ts    # Safe evaluator for math and amount expressions (no eval)
 │   ├── arithmeticTokens.ts # Its tokenizer: numbers, {references}, Math.*, operators, units
+│   ├── amountProblem.ts # What is wrong with a colour function amount, and its repair
+│   ├── references.ts    # References that can be written, closest one to a misspelling
 │   ├── amountExpression.ts # Colour function amounts written as arithmetic
 │   ├── alphaIntent.ts   # What an alpha() token asks Figma for (target, opacity)
 │   ├── tokenUtils.ts    # Token map, counting utilities

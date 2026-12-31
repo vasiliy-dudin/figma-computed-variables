@@ -41,8 +41,8 @@ describe('validate — expression amounts', () => {
 		['alpha({base.blue}, 30deg * 2)', 'Use % in this amount'],
 		['hueShift({base.blue}, 30% * 2)', 'Use deg in this amount'],
 		['darken({base.blue}, foo * 2)', 'Unknown name "foo"'],
-		['alpha({base.blue}, {base.blue} * 2)', 'must be a number or percentage token, not a color token'],
-		['alpha({base.gap}, {base.hover} * 2)', 'can reference only color tokens'],
+		['alpha({base.blue}, {base.blue} * 2)', 'must be a number, and base.blue is a color'],
+		['alpha({base.gap}, {base.hover} * 2)', 'works only with colors, and base.gap is a number'],
 	])('reports %j', (value, message) => {
 		const errors = errorsFor(value);
 		expect(errors).toHaveLength(1);
@@ -55,19 +55,22 @@ describe('validate — expression amounts', () => {
 	});
 
 	it.each([
-		'alpha({base.blue}, 50)',
-		'alpha({base.blue}, -5%)',
-		'darken({base.blue}, 20deg)',
-		'hueShift({base.blue}, 30%)',
-	])('still reports a single number with a wrong or missing unit: %j', value => {
+		['alpha({base.blue}, 50)', '50', '50%'],
+		['alpha({base.blue}, 0.5)', '0.5', '50%'],
+		['hueShift({base.blue}, -30)', '-30', '-30deg'],
+		['alpha({base.blue}, -5%)', '-5%', undefined],
+		['darken({base.blue}, 20deg)', '20deg', undefined],
+		['hueShift({base.blue}, 30%)', '30%', undefined],
+	])('still reports a single number with a wrong or missing unit: %j', (value, culprit, replacement) => {
 		const errors = errorsFor(value);
 		expect(errors).toHaveLength(1);
-		expect(errors[0].message).toContain('or an expression');
+		expect(errors[0]).toMatchObject({ errorType: 'syntax', culprit });
+		expect(errors[0].replacement).toBe(replacement);
 	});
 
 	it('reports a missing token inside the amount as a reference error', () => {
 		expect(errorsFor('alpha({base.blue}, {base.missing} * 2)')).toEqual([
-			expect.objectContaining({ errorType: 'reference', message: 'Reference "{base.missing}" does not exist' }),
+			expect.objectContaining({ errorType: 'reference', message: 'There is no token base.missing.', culprit: '{base.missing}' }),
 		]);
 	});
 });

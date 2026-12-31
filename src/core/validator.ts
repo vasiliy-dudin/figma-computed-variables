@@ -3,8 +3,10 @@ import { createTokenMap, detectAmbiguousAliases, extractTokenReferences, flatten
 import { PATTERNS } from './constants';
 import { matchAmountExpression } from './parser';
 import { amountSyntaxError } from './amountExpression';
+import { describeAmountProblem } from './amountProblem';
 import { CircularDependencyError } from './circularDependencyError';
 import { findNestedTokens } from './nestedTokens';
+import { listReferences, suggestReference } from './references';
 import { validateValues } from './valueChecks';
 import { ZodIssue } from 'zod';
 
@@ -117,6 +119,7 @@ function checkCircular(
  */
 export function validateReferences(json: TokenJSON, tokenMap: TokenMap = createTokenMap(json)): ValidationError[] {
 	const errors: ValidationError[] = [];
+	const knownReferences = listReferences(json, tokenMap);
 
 	for (const [collectionName, group] of Object.entries(json)) {
 		if (isExcluded(collectionName)) continue;
@@ -132,12 +135,15 @@ export function validateReferences(json: TokenJSON, tokenMap: TokenMap = createT
 				for (const ref of references) {
 					if (tokenMap.isAmbiguous(ref)) continue;
 					if (!tokenMap.has(ref)) {
+						const suggestion = suggestReference(ref, knownReferences);
 						errors.push({
 							collection: collectionName,
 							token: tokenPath,
 							mode: mode || undefined,
 							errorType: 'reference',
-							message: `Reference "{${ref}}" does not exist`
+							message: `There is no token ${ref}.`,
+							culprit: `{${ref}}`,
+							replacement: suggestion && `{${suggestion}}`
 						});
 					}
 				}
@@ -238,12 +244,8 @@ function collectModifierSyntaxErrors(ctx: ModifierValidationContext): Validation
 	const expressionErrors = validateAmountExpression(trimmed, refCtx);
 	if (expressionErrors) return expressionErrors;
 
-	if (PATTERNS.alphaFunctionPrefix.test(trimmed)) {
-		return [createSyntaxError(collectionName, tokenPath, mode, 'alpha() requires a percentage amount (alpha({token}, 15%)), a token reference (alpha({token}, {opacityToken})) or an expression (alpha({token}, {opacityToken} * 2)).')];
-	}
-
-	if (PATTERNS.colorFunctionPrefix.test(trimmed)) {
-		return [createSyntaxError(collectionName, tokenPath, mode, 'Color modifiers require percentages (10%) or degrees (30deg) depending on the function, a token reference such as darken({token}, {amountToken}), or an expression such as darken({token}, {amountToken} * 2).')];
+	if (PATTERNS.alphaFunctionPrefix.test(trimmed) || PATTERNS.colorFunctionPrefix.test(trimmed)) {
+		return [{ collection: collectionName, token: tokenPath, mode, errorType: 'syntax', ...describeAmountProblem(trimmed) }];
 	}
 
 	return [];
@@ -297,7 +299,7 @@ function validateAmountExpression(
 	}
 	const syntaxError = amountSyntaxError(expression, fn === 'hueShift' ? 'degrees' : 'percent');
 	if (syntaxError) {
-		errors.push(createSyntaxError(ctx.collectionName, ctx.tokenPath, ctx.mode, `${fn}() amount "${expression}" is invalid: ${syntaxError}`));
+		errors.push(createSyntaxError(ctx.collectionName, ctx.tokenPath, ctx.mode, `${fn}() amount "${expression}" is invalid: ${syntaxError}`, expression));
 	}
 	return errors;
 }
@@ -320,7 +322,7 @@ function validateModifierReference(ctx: ModifierReferenceContext): ValidationErr
 	}
 
 	if (referencedToken.$type !== 'color') {
-		errors.push(createSyntaxError(collectionName, tokenPath, mode, `${fn}() can reference only color tokens (found "${refPath}" of type "${referencedToken.$type}").`));
+		errors.push(createSyntaxError(collectionName, tokenPath, mode, `${fn}() works only with colors, and ${refPath} is a ${referencedToken.$type}.`, `{${refPath}}`));
 	}
 
 	return errors;
@@ -351,18 +353,19 @@ function validateAmountReference(ctx: AmountReferenceContext): ValidationError[]
 	}
 
 	if (referencedToken.$type === 'color') {
-		errors.push(createSyntaxError(collectionName, tokenPath, mode, `${fn}() amount reference "${amountPath}" must be a number or percentage token, not a color token.`));
+		errors.push(createSyntaxError(collectionName, tokenPath, mode, `The amount in ${fn}() must be a number, and ${amountPath} is a color.`, `{${amountPath}}`));
 	}
 
 	return errors;
 }
 
-function createSyntaxError(collection: string, token: string, mode: string | undefined, message: string): ValidationError {
+function createSyntaxError(collection: string, token: string, mode: string | undefined, message: string, culprit: string): ValidationError {
 	return {
 		collection,
 		token,
 		mode,
 		errorType: 'syntax',
 		message,
+		culprit,
 	};
 }

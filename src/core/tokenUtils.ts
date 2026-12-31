@@ -180,7 +180,8 @@ export function detectAmbiguousAliases(json: TokenJSON): ValidationError[] {
 					collection: collectionName,
 					token: tokenPath,
 					errorType: 'collision',
-					message: `Ambiguous alias "{${ref}}": found in collections ${matchingCollections.map(c => `"${c}"`).join(', ')}. Use the full path, e.g. "{${matchingCollections[0]}.${ref}}".`
+					message: `${ref} exists in several collections: ${matchingCollections.join(', ')}. Add the collection, for example {${matchingCollections[0]}.${ref}}.`,
+					culprit: `{${ref}}`
 				});
 			}
 		}

@@ -258,7 +258,7 @@ describe('validate — syntax errors', () => {
 		const result = validate(json);
 		expect(result.valid).toBe(false);
 		if (!result.valid) {
-			expect(result.errors.some(e => e.errorType === 'syntax' && e.message.includes('amount reference'))).toBe(true);
+			expect(result.errors.some(e => e.errorType === 'syntax' && e.message.includes('The amount in alpha() must be a number'))).toBe(true);
 		}
 	});
 
