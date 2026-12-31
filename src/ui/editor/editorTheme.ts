@@ -31,6 +31,12 @@ const LINE_PADDING_LEFT = '6px';
 /** The longest value text and the padding around it. */
 const VALUE_COLUMN_MAX_WIDTH = '160px';
 
+/**
+ * An invisible fixed background makes the browser wait for the new lines before it shows the text
+ * scrolled. Otherwise a fast scroll in a long text runs ahead of CodeMirror and shows an empty field.
+ */
+const DRAW_BEFORE_SCROLL = 'linear-gradient(transparent, transparent) fixed';
+
 const SELECTION = '.cm-selectionLayer .cm-selectionBackground';
 
 const layout = {
@@ -43,7 +49,7 @@ const layout = {
 		backgroundColor: COLOR.background,
 		colorScheme: 'dark',
 	},
-	'.cm-content': { padding: '8px 0', caretColor: COLOR.text },
+	'.cm-content': { padding: '8px 0', caretColor: COLOR.text, background: DRAW_BEFORE_SCROLL },
 	'.cm-cursor, .cm-dropCursor': { borderLeftColor: COLOR.text },
 	[`& > .cm-scroller > ${SELECTION}, &.cm-focused > .cm-scroller > ${SELECTION}`]: { backgroundColor: COLOR.selection },
 	'.cm-gutters': { backgroundColor: COLOR.background, color: COLOR.gutter, border: 'none' },
