@@ -1,252 +1,164 @@
 (function () {
   'use strict';
 
-  // ── JSON syntax highlighting helpers ──────────────────────
+  var MODES = ['Light', 'Dark'];
+  // A plain token stays on one line while it fits the panel.
+  var MAX_LINE_LENGTH = 72;
+  var COPIED_LABEL_MS = 2000;
 
-  function jKey(s) { return '<span class="j-key">"' + s + '"</span>'; }
-  function jStr(s) { return '<span class="j-string">"' + s + '"</span>'; }
-  function jFn(s)  { return '<span class="j-fn">' + s + '</span>'; }
-  function jNum(s) { return '<span class="j-number">' + s + '</span>'; }
-  function jBr(s)  { return '<span class="j-brace">' + s + '</span>'; }
+  // ── Example as JSON text ──────────────────────────────────
 
-  function jRef(path) {
-    return '<span class="j-string">"{' + path + '}"</span>';
+  function tokenValue(token, options) {
+    if (!options.multi || token.dark === undefined) return token.light;
+    var value = {};
+    value[MODES[0]] = token.light;
+    value[MODES[1]] = token.dark;
+    return value;
   }
 
-  function jRefArg(path) {
-    return '<span class="j-ref">{' + path + '}</span>';
+  function buildToken(token, options) {
+    var result = { $type: token.type, $value: tokenValue(token, options) };
+    if (options.description && token.description) result.$description = token.description;
+    if (token.scope && (options.scope || token.isScopeRequired)) result.$scope = token.scope;
+    return result;
   }
 
-  function jFnCall(name, ref, amount) {
-    return jFn(name) + jBr('(') + jRefArg(ref) + jBr(',') + ' ' + jNum(amount) + jBr(')');
+  function buildJson(options) {
+    var json = {};
+    window.EXAMPLE_COLLECTIONS.forEach(function (collection) {
+      var groups = json[collection.name] = {};
+      collection.tokens.forEach(function (token) {
+        var path = token.path.split('.');
+        groups[path[0]] = groups[path[0]] || {};
+        groups[path[0]][path[1]] = buildToken(token, options);
+      });
+    });
+    return json;
   }
 
-  // ── Indentation helper ────────────────────────────────────
-
-  function r(n) {
-    var s = '';
-    for (var i = 0; i < n; i++) s += '  ';
-    return s;
+  function isPlain(node) {
+    return Object.values(node).every(function (value) { return typeof value !== 'object'; });
   }
 
-  // ── Builds the highlighted $value (scalar or {Mode 1, Mode 2}) ──
-
-  function jVal(scalar, m1, m2, multi, depth) {
-    if (!multi) return scalar;
-    return jBr('{') + '\n' +
-      r(depth + 1) + jKey('Mode 1') + jBr(':') + ' ' + m1 + jBr(',') + '\n' +
-      r(depth + 1) + jKey('Mode 2') + jBr(':') + ' ' + m2 + '\n' +
-      r(depth) + jBr('}');
+  function formatInline(node) {
+    var isList = Array.isArray(node);
+    var parts = Object.entries(node).map(function (entry) {
+      return (isList ? '' : JSON.stringify(entry[0]) + ': ') + JSON.stringify(entry[1]);
+    });
+    return isList ? '[' + parts.join(', ') + ']' : '{ ' + parts.join(', ') + ' }';
   }
 
-  // ── Builds one token object block (no trailing newline) ───
+  function formatNode(node, indent, prefixLength) {
+    if (typeof node !== 'object') return JSON.stringify(node);
+    var inline = formatInline(node);
+    if (Array.isArray(node)) return inline;
+    // Modes always get a line each, so that they are easy to compare.
+    if (node.$type && isPlain(node) && prefixLength + inline.length <= MAX_LINE_LENGTH) return inline;
 
-  function jToken(opts) {
-    var depth     = opts.depth;
-    var hasDesc   = opts.showDesc && !!opts.descText;
-    var hasScope  = opts.showScope && !!opts.scopeVal;
-    var hasOpt    = hasDesc || hasScope;
-    var d         = r(depth);
-    var di        = r(depth + 1);
+    var inner = indent + '  ';
+    var lines = Object.entries(node).map(function (entry) {
+      var prefix = inner + JSON.stringify(entry[0]) + ': ';
+      return prefix + formatNode(entry[1], inner, prefix.length);
+    });
+    return '{\n' + lines.join(',\n') + '\n' + indent + '}';
+  }
 
-    var valStr = jVal(opts.scalar, opts.m1, opts.m2, opts.multi, depth + 1);
+  // ── JSON syntax highlighting ──────────────────────────────
 
-    var lines = [
-      di + jKey('$type')  + jBr(':') + '  ' + jStr(opts.type) + jBr(','),
-      di + jKey('$value') + jBr(':') + ' '  + valStr + (hasOpt ? jBr(',') : '')
-    ];
+  function mark(className, text) {
+    return '<span class="' + className + '">' + text + '</span>';
+  }
 
-    if (hasDesc) {
-      lines.push(di + jKey('$description') + jBr(':') + ' ' + jStr(opts.descText) + (hasScope ? jBr(',') : ''));
+  function highlightString(text) {
+    var inner = text.replace(/([A-Za-z.]+)(?=\()|\{[^}]+\}/g, function (match, functionName) {
+      return mark(functionName ? 'j-fn' : 'j-ref', match);
+    });
+    return mark('j-string', inner);
+  }
+
+  function highlight(json) {
+    return json.replace(/("[^"]*")(:)?|\d+|[{}[\],]+/g, function (match, string, colon) {
+      if (string) return colon ? mark('j-key', string) + mark('j-brace', colon) : highlightString(string);
+      return mark(/\d/.test(match) ? 'j-number' : 'j-brace', match);
+    });
+  }
+
+  // ── Variables table ───────────────────────────────────────
+
+  function swatch(color) {
+    return '<span class="swatch" style="background:' + color + '"></span>';
+  }
+
+  function cellContent(shown) {
+    if (shown.alias) {
+      return '<span class="badge border border-primary bg-transparent text-primary font-monospace fw-normal d-inline-flex align-items-center gap-2">' +
+        swatch(shown.color) + shown.alias + (shown.opacity ? ' · ' + shown.opacity : '') + '</span>';
     }
-
-    if (hasScope) {
-      var sv = Array.isArray(opts.scopeVal)
-        ? jBr('[') + opts.scopeVal.map(function (s) { return jStr(s); }).join(jBr(',') + ' ') + jBr(']')
-        : jStr(opts.scopeVal);
-      lines.push(di + jKey('$scope') + jBr(':') + ' ' + sv);
-    }
-
-    return d + jKey(opts.name) + jBr(': {') + '\n' +
-      lines.join('\n') + '\n' +
-      d + jBr('}') + (opts.isLast ? '' : jBr(','));
+    if (shown.color) return swatch(shown.color) + '<span class="vars-hex">' + shown.color + '</span>';
+    if (shown.text) return '<span class="vars-hex ms-0">' + shown.text + '</span>';
+    return '<span class="vars-num-val">' + shown.number + '</span>';
   }
 
-  // ── JSON panel renderer ────────────────────────────────────
-
-  function renderJsonPanel(multi, desc, scope) {
-    var code = document.getElementById('json-panel');
-    if (!code) return;
-
-    // Foundation token — may show $description / $scope
-    function ftok(name, type, scalar, m1, m2, descText, scopeVal, isLast) {
-      return jToken({ name: name, type: type, scalar: scalar, m1: m1, m2: m2,
-        multi: multi, descText: descText, scopeVal: scopeVal,
-        showDesc: desc, showScope: scope, depth: 3, isLast: !!isLast });
-    }
-
-    // Semantic token — never has $description / $scope
-    function stok(name, type, scalar, m1, m2, isLast) {
-      return jToken({ name: name, type: type, scalar: scalar, m1: m1, m2: m2,
-        multi: multi, showDesc: false, showScope: false, depth: 3, isLast: !!isLast });
-    }
-
-    var nl = '\n';
-    var html =
-      jBr('{') + nl +
-      r(1) + jKey('foundation') + jBr(': {') + nl +
-      r(2) + jKey('color') + jBr(': {') + nl +
-      ftok('primary', 'color',
-        jStr('#0066FF'),            jStr('#0066FF'),            jStr('#3388FF'),
-        'Primary brand color',      'ALL_FILLS',                false) + nl +
-      ftok('surface', 'color',
-        jStr('#FFFFFF'),            jStr('#FFFFFF'),            jStr('#1A1A1A'),
-        'Page and card background', ['FRAME_FILL', 'SHAPE_FILL'], false) + nl +
-      ftok('neutral', 'color',
-        jStr('oklch(0.85 0.02 220)'), jStr('oklch(0.85 0.02 220)'), jStr('oklch(0.4 0.02 220)'),
-        null,                       null,                       true) + nl +
-      r(2) + jBr('},') + nl +
-      r(2) + jKey('spacing') + jBr(': {') + nl +
-      ftok('base', 'number',
-        jNum('8'),                  jNum('8'),                  jNum('8'),
-        'Base spacing unit (8px grid)', 'GAP',                  true) + nl +
-      r(2) + jBr('}') + nl +
-      r(1) + jBr('},') + nl +
-      r(1) + jKey('semantic') + jBr(': {') + nl +
-      r(2) + jKey('color') + jBr(': {') + nl +
-      stok('background',
-        'color', jRef('color.surface'),  jRef('color.surface'),  jRef('color.surface'),  false) + nl +
-      stok('interactive',
-        'color', jRef('color.primary'),  jRef('color.primary'),  jRef('color.primary'),  false) + nl +
-      stok('interactiveHover', 'color',
-        jFnCall('lighten', 'color.primary', '12%'),
-        jFnCall('lighten', 'color.primary', '12%'),
-        jFnCall('lighten', 'color.primary', '8%'),  false) + nl +
-      stok('interactiveActive', 'color',
-        jFnCall('darken',  'color.primary', '15%'),
-        jFnCall('darken',  'color.primary', '15%'),
-        jFnCall('darken',  'color.primary', '12%'), false) + nl +
-      stok('interactiveMuted', 'color',
-        jFnCall('alpha',   'color.primary', '18%'),
-        jFnCall('alpha',   'color.primary', '18%'),
-        jFnCall('alpha',   'color.primary', '12%'), true) + nl +
-      r(2) + jBr('},') + nl +
-      r(2) + jKey('spacing') + jBr(': {') + nl +
-      stok('md', 'number',
-        jStr('{spacing.base} * 2'), jStr('{spacing.base} * 2'), jStr('{spacing.base} * 2'), false) + nl +
-      stok('lg', 'number',
-        jStr('{spacing.base} * 3'), jStr('{spacing.base} * 3'), jStr('{spacing.base} * 3'), true) + nl +
-      r(2) + jBr('}') + nl +
-      r(1) + jBr('}') + nl +
-      jBr('}');
-
-    code.innerHTML = html;
+  function renderRow(token, multi) {
+    var values = multi && token.shown.length === 1 ? [token.shown[0], token.shown[0]] : token.shown.slice(0, multi ? 2 : 1);
+    return '<tr><td class="vars-name">' + token.path.replace('.', '/') + '</td>' + values.map(function (shown) {
+      return '<td class="vars-val">' + cellContent(shown) + '</td>';
+    }).join('') + '</tr>';
   }
 
-  // ── Variables table renderer ───────────────────────────────
-
-  function swatch(bg) {
-    return '<span class="swatch" style="background:' + bg + '"></span>';
+  function renderCollection(collection, multi) {
+    var hasModes = multi && collection.tokens.some(function (token) { return token.dark !== undefined; });
+    var headings = (hasModes ? MODES : ['Value']).map(function (name) { return '<th>' + name + '</th>'; }).join('');
+    // A token without `shown` starts with "_": it does not become a variable.
+    var rows = collection.tokens
+      .filter(function (token) { return token.shown; })
+      .map(function (token) { return renderRow(token, hasModes); });
+    return '<div class="vars-table-wrap"><table class="vars-table"><thead><tr><th>' + collection.name + '</th>' + headings +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
   }
 
-  function colorCell(swatchBg, hex) {
-    return swatch(swatchBg) + '<span class="vars-hex">' + hex + '</span>';
-  }
+  // ── Example controls ──────────────────────────────────────
 
-  function numCell(n) {
-    return '<span class="vars-num-val">' + n + '</span>';
-  }
-
-  function aliasCell(name, swatchColor) {
-    var sw = swatchColor
-      ? '<span class="swatch" style="background:' + swatchColor + ';"></span>'
-      : '';
-    return '<span class="badge border border-primary bg-transparent text-primary font-monospace fw-normal d-inline-flex align-items-center gap-2">' + sw + name + '</span>';
-  }
-
-  function renderVarsPanel(multi) {
-    var panel = document.getElementById('vars-panel');
-    if (!panel) return;
-
-    var cols = multi ? 3 : 2;
-
-    function thead() {
-      if (multi) {
-        return '<thead><tr><th>Variable</th><th>Mode 1</th><th>Mode 2</th></tr></thead>';
-      }
-      return '<thead><tr><th>Variable</th><th>Value</th></tr></thead>';
-    }
-
-    function groupRow(label) {
-      return '<tr><td colspan="' + cols + '" class="vars-group">' + label + '</td></tr>';
-    }
-
-    function row(name, v1, v2) {
-      var valCells = multi
-        ? '<td class="vars-val">' + v1 + '</td><td class="vars-val">' + v2 + '</td>'
-        : '<td class="vars-val">' + v1 + '</td>';
-      return '<tr><td class="vars-name">' + name + '</td>' + valCells + '</tr>';
-    }
-
-    var html = '<div class="vars-table-wrap"><table class="vars-table">' + thead() + '<tbody>';
-
-    html += groupRow('foundation');
-    html += row('color/primary',
-      colorCell('#0066FF',                       '#0066FF'),
-      colorCell('#3388FF',                       '#3388FF'));
-    html += row('color/surface',
-      colorCell('#FFFFFF',                       '#FFFFFF'),
-      colorCell('#1A1A1A',                       '#1A1A1A'));
-    html += row('color/neutral',
-      colorCell('oklch(0.85 0.02 220)',          '#D6DAE8'),
-      colorCell('oklch(0.4 0.02 220)',           '#535769'));
-    html += row('spacing/base',   numCell('8'),  numCell('8'));
-
-    html += groupRow('semantic');
-    html += row('color/background',
-      aliasCell('color.surface', '#FFFFFF'),
-      aliasCell('color.surface', '#1A1A1A'));
-    html += row('color/interactive',
-      aliasCell('color.primary', '#0066FF'),
-      aliasCell('color.primary', '#3388FF'));
-    html += row('color/interactiveHover',
-      // lighten(#0066FF, 12%): L 0.5→0.56
-      colorCell('oklch(0.56 0.22 265)',          '#3384FF'),
-      // lighten(#3388FF, 8%): L 0.62→0.65
-      colorCell('oklch(0.65 0.2 265)',           '#5599FF'));
-    html += row('color/interactiveActive',
-      // darken(#0066FF, 15%): L 0.5→0.425
-      colorCell('oklch(0.425 0.22 265)',         '#0050CC'),
-      // darken(#3388FF, 12%): L 0.62→0.546
-      colorCell('oklch(0.546 0.2 265)',          '#1E65EE'));
-    html += row('color/interactiveMuted',
-      colorCell('rgba(0,102,255,0.18)',          'rgba(0, 102, 255, 0.18)'),
-      colorCell('rgba(51,136,255,0.12)',         'rgba(51, 136, 255, 0.12)'));
-    html += row('spacing/md',     numCell('16'), numCell('16'));
-    html += row('spacing/lg',     numCell('24'), numCell('24'));
-
-    html += '</tbody></table></div>';
-    panel.innerHTML = html;
-  }
-
-  // ── Toggle init ───────────────────────────────────────────
-
-  function initExampleToggles() {
-    var modesToggle = document.getElementById('toggle-modes');
-    var descToggle  = document.getElementById('toggle-desc');
-    var scopeToggle = document.getElementById('toggle-scope');
-    if (!modesToggle || !descToggle || !scopeToggle) return;
+  function initExample() {
+    var toggles = {
+      multi:       document.getElementById('toggle-modes'),
+      description: document.getElementById('toggle-desc'),
+      scope:       document.getElementById('toggle-scope')
+    };
+    var jsonPanel = document.getElementById('json-panel');
 
     function update() {
-      var multi = modesToggle.checked;
-      renderJsonPanel(multi, descToggle.checked, scopeToggle.checked);
-      renderVarsPanel(multi);
+      var options = { multi: toggles.multi.checked, description: toggles.description.checked, scope: toggles.scope.checked };
+      jsonPanel.innerHTML = highlight(formatNode(buildJson(options), '', 0));
+      document.getElementById('vars-panel').innerHTML = window.EXAMPLE_COLLECTIONS.map(function (collection) {
+        return renderCollection(collection, options.multi);
+      }).join('');
     }
 
-    modesToggle.addEventListener('change', update);
-    descToggle.addEventListener('change', update);
-    scopeToggle.addEventListener('change', update);
+    Object.values(toggles).forEach(function (toggle) { toggle.addEventListener('change', update); });
     update();
+    initCopyButton(jsonPanel);
+  }
+
+  function initCopyButton(jsonPanel) {
+    var button = document.getElementById('copy-json');
+    var label = button.textContent;
+
+    function show(message) {
+      button.textContent = message;
+      setTimeout(function () { button.textContent = label; }, COPIED_LABEL_MS);
+    }
+
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(jsonPanel.textContent).then(
+        function () { show('Copied'); },
+        function () {
+          // The browser refused the clipboard: leave the text selected, one key press away from a copy.
+          window.getSelection().selectAllChildren(jsonPanel);
+          show('Press Ctrl+C or ⌘C');
+        }
+      );
+    });
   }
 
   // ── Scroll Spy ────────────────────────────────────────────
@@ -291,7 +203,7 @@
   // ── Init ──────────────────────────────────────────────────
 
   document.addEventListener('DOMContentLoaded', function () {
-    initExampleToggles();
+    initExample();
     initScrollSpy();
   });
 
