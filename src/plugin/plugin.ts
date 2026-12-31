@@ -30,7 +30,7 @@ async function bootstrap() {
 	Networker.initialize(PLUGIN, PLUGIN_CHANNEL);
 
 	figma.showUI(__html__, {
-		width: 600,
+		width: 680,
 		height: 700,
 		title: "Computed Variables",
 		themeColors: true,
