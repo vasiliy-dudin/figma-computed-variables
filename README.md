@@ -7,8 +7,8 @@ Tokens are defined in JSON with math, color modifier functions, and alias refere
 ## What it does
 
 - **Modifies colors with functions** — lighten, darken, shift hue, or change opacity right inside the token value
-- **Evaluates math expressions** — token values can reference other variables and use arithmetic: `{spacing.base} * 2`
-- **Concatenates text tokens** — combine a variable reference with a static string: `{font.family}, sans-serif`
+- **Evaluates math expressions** — token values can reference other variables and use arithmetic: `"{spacing.base} * 2"`
+- **Concatenates text tokens** — combine a variable reference with a static string: `"{font.family}, sans-serif"`
 - **Adds OKLCH support** — a perceptually uniform color space where lightness steps look consistent across all hues
 - **Imports existing Variables** — read existing Figma Variables and convert them to JSON, with all aliases preserved
 
@@ -27,19 +27,19 @@ Tokens are defined in JSON with math, color modifier functions, and alias refere
 | Alias | `"{color.primary}"` | `#0066FF` |
 | Math | `"{spacing.base} * 2"`, `"Math.round({spacing.base} * 1.3)"` | `16`, `10` |
 | Merge text | `"{font.family}, sans-serif"` | `Inter, sans-serif` |
-| Opacity | `alpha({color.primary}, 50%)` | `rgba(0, 102, 255, 0.5)` |
-| Opacity (token reference) | `alpha({color.primary}, {opacity.subtle})` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.05)` |
-| Opacity (expression) | `alpha({color.primary}, {opacity.subtle} * 2)` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.1)` |
-| Darken | `darken({color.primary}, 30%)` | `#003899` |
-| Lighten | `lighten({color.primary}, 30%)` | `#66AAFF` |
-| Saturate | `saturate({color.primary}, 50%)` | `#0044FF` |
-| Desaturate | `desaturate({color.primary}, 65%)` | `#5577AA` |
-| Hue shift | `hueShift({color.primary}, 30deg)` | `#5533FF` |
+| Opacity | `"alpha({color.primary}, 50%)"` | `rgba(0, 102, 255, 0.5)` |
+| Opacity (token reference) | `"alpha({color.primary}, {opacity.subtle})"` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.05)` |
+| Opacity (expression) | `"alpha({color.primary}, {opacity.subtle} * 2)"` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.1)` |
+| Darken | `"darken({color.primary}, 30%)"` | `#0027C3` |
+| Lighten | `"lighten({color.primary}, 30%)"` | `#3992FF` |
+| Saturate | `"saturate({color.primary}, 50%)"` | `#003BFF` |
+| Desaturate | `"desaturate({color.primary}, 65%)"` | `#5976A7` |
+| Hue shift | `"hueShift({color.primary}, 30deg)"` | `#7D47F4` |
 | Plain color | `"#0066FF"` | `#0066FF` |
 | Plain number | `8` | `8` |
 | Plain text | `"Inter"` | `Inter` |
 
-> Amounts can also reference another token, e.g. `alpha({color.primary}, {opacity.subtle})`. That token can hold a percentage (`5%`) or a decimal (`0.05`) — for `hueShift()`, just degrees.
+> Amounts can also reference another token, e.g. `"alpha({color.primary}, {opacity.subtle})"`. That token can hold a percentage (`5%`) or a decimal (`0.05`) — for `hueShift()`, just degrees. An amount can also be arithmetic, e.g. `"alpha({color.primary}, {opacity.subtle} * 2)"`.
 
 ### Accepted color formats
 
@@ -73,62 +73,68 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
 
 ## Examples
 
+`angle._accent` does not become a variable: its name starts with `_`. `opacity.selected` holds `12` and means 12% because of its `COLOR_OPACITY` scope.
+
 ### Simple example with one mode
-```
+```json
 {
   "foundation": {
     "color": {
-      "primary": {
-        "$type":  "color",
-        "$value": "#0066FF"
-      },
-      "surface": {
-        "$type":  "color",
-        "$value": "#FFFFFF"
-      },
-      "neutral": {
-        "$type":  "color",
-        "$value": "oklch(0.85 0.02 220)"
+      "blue": { "$type": "color", "$value": "#0066FF" },
+      "white": { "$type": "color", "$value": "#FFFFFF" },
+      "black": { "$type": "color", "$value": "#16181D" }
+    },
+    "angle": {
+      "_accent": { "$type": "number", "$value": 30 }
+    },
+    "opacity": {
+      "selected": {
+        "$type": "number",
+        "$value": 12,
+        "$scope": "COLOR_OPACITY"
       }
     },
     "spacing": {
-      "base": {
-        "$type":  "number",
-        "$value": 8
-      }
+      "base": { "$type": "number", "$value": 8 }
+    },
+    "font": {
+      "family": { "$type": "string", "$value": "Inter" }
     }
   },
   "semantic": {
     "color": {
-      "background": {
-        "$type":  "color",
-        "$value": "{color.surface}"
+      "background": { "$type": "color", "$value": "{color.white}" },
+      "text": { "$type": "color", "$value": "{color.black}" },
+      "button": { "$type": "color", "$value": "{color.blue}" },
+      "buttonHover": {
+        "$type": "color",
+        "$value": "darken({color.button}, 15%)"
       },
-      "interactive": {
-        "$type":  "color",
-        "$value": "{color.primary}"
+      "accent": {
+        "$type": "color",
+        "$value": "hueShift({color.button}, {angle._accent})"
       },
-      "interactiveHover": {
-        "$type":  "color",
-        "$value": lighten({color.primary}, 12%)
+      "selection": {
+        "$type": "color",
+        "$value": "alpha({color.button}, {opacity.selected})"
       },
-      "interactiveActive": {
-        "$type":  "color",
-        "$value": darken({color.primary}, 15%)
-      },
-      "interactiveMuted": {
-        "$type":  "color",
-        "$value": alpha({color.primary}, 18%)
+      "selectionHover": {
+        "$type": "color",
+        "$value": "alpha({color.button}, {opacity.selected} * 2)"
       }
     },
     "spacing": {
-      "md": {
-        "$type":  "number",
-        "$value": "{spacing.base} * 2"
-      },
-      "lg": {
-        "$type":  "number",
-        "$value": "{spacing.base} * 3"
+      "small": { "$type": "number", "$value": "{spacing.base} / 2" },
+      "medium": { "$type": "number", "$value": "{spacing.base} * 2" },
+      "large": {
+        "$type": "number",
+        "$value": "Math.round({spacing.base} * 3.3)"
+      }
+    },
+    "font": {
+      "body": {
+        "$type": "string",
+        "$value": "{font.family}, sans-serif"
       }
     }
   }
@@ -136,101 +142,116 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
 ```
 
 ### Two modes, Description, Scope
+A token with one value has it in every mode.
+
 `$scope` sets where a variable appears in Figma's pickers. Leave it out and Apply keeps the variable's current scope; write `"ALL"` to show it everywhere, or `[]` to hide it from every picker.
-```
+```json
 {
   "foundation": {
     "color": {
-      "primary": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": "#0066FF",
-          "Mode 2": "#3388FF"
-        },
-        "$description": "Primary brand color",
+      "blue": {
+        "$type": "color",
+        "$value": "#0066FF",
+        "$description": "Main brand color",
         "$scope": "ALL_FILLS"
       },
-      "surface": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": "#FFFFFF",
-          "Mode 2": "#1A1A1A"
-        },
-        "$description": "Page and card background",
-        "$scope": ["FRAME_FILL", "SHAPE_FILL"]
-      },
-      "neutral": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": "oklch(0.85 0.02 220)",
-          "Mode 2": "oklch(0.4 0.02 220)"
-        }
+      "white": { "$type": "color", "$value": "#FFFFFF" },
+      "black": { "$type": "color", "$value": "#16181D" }
+    },
+    "angle": {
+      "_accent": { "$type": "number", "$value": 30 }
+    },
+    "opacity": {
+      "selected": {
+        "$type": "number",
+        "$value": 12,
+        "$scope": "COLOR_OPACITY"
       }
     },
     "spacing": {
       "base": {
-        "$type":  "number",
-        "$value": {
-          "Mode 1": 8,
-          "Mode 2": 8
-        },
-        "$description": "Base spacing unit (8px grid)",
+        "$type": "number",
+        "$value": 8,
+        "$description": "All spacing is counted from it",
         "$scope": "GAP"
+      }
+    },
+    "font": {
+      "family": {
+        "$type": "string",
+        "$value": "Inter",
+        "$scope": "FONT_FAMILY"
       }
     }
   },
   "semantic": {
     "color": {
       "background": {
-        "$type":  "color",
+        "$type": "color",
         "$value": {
-          "Mode 1": "{color.surface},
-          "Mode 2": "{color.surface}"
+          "Light": "{color.white}",
+          "Dark": "{color.black}"
+        },
+        "$description": "Page background",
+        "$scope": "FRAME_FILL"
+      },
+      "text": {
+        "$type": "color",
+        "$value": {
+          "Light": "{color.black}",
+          "Dark": "{color.white}"
+        },
+        "$description": "Main text",
+        "$scope": "TEXT_FILL"
+      },
+      "button": {
+        "$type": "color",
+        "$value": "{color.blue}",
+        "$description": "Main button",
+        "$scope": ["FRAME_FILL", "SHAPE_FILL"]
+      },
+      "buttonHover": {
+        "$type": "color",
+        "$value": {
+          "Light": "darken({color.button}, 15%)",
+          "Dark": "lighten({color.button}, 15%)"
         }
       },
-      "interactive": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": "{color.primary},
-          "Mode 2": "{color.primary}"
-        }
+      "accent": {
+        "$type": "color",
+        "$value": "hueShift({color.button}, {angle._accent})"
       },
-      "interactiveHover": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": lighten({color.primary}, 12%),
-          "Mode 2": lighten({color.primary}, 8%)
-        }
+      "selection": {
+        "$type": "color",
+        "$value": "alpha({color.button}, {opacity.selected})"
       },
-      "interactiveActive": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": darken({color.primary}, 15%),
-          "Mode 2": darken({color.primary}, 12%)
-        }
-      },
-      "interactiveMuted": {
-        "$type":  "color",
-        "$value": {
-          "Mode 1": alpha({color.primary}, 18%),
-          "Mode 2": alpha({color.primary}, 12%)
-        }
+      "selectionHover": {
+        "$type": "color",
+        "$value": "alpha({color.button}, {opacity.selected} * 2)"
       }
     },
     "spacing": {
-      "md": {
-        "$type":  "number",
-        "$value": {
-          "Mode 1": "{spacing.base} * 2",
-          "Mode 2": "{spacing.base} * 2"
-        }
+      "small": {
+        "$type": "number",
+        "$value": "{spacing.base} / 2",
+        "$scope": "GAP"
       },
-      "lg": {
-        "$type":  "number",
-        "$value": {
-          "Mode 1": "{spacing.base} * 3",
-          "Mode 2": "{spacing.base} * 3"
-        }
+      "medium": {
+        "$type": "number",
+        "$value": "{spacing.base} * 2",
+        "$scope": "GAP"
+      },
+      "large": {
+        "$type": "number",
+        "$value": "Math.round({spacing.base} * 3.3)",
+        "$scope": "GAP"
+      }
+    },
+    "font": {
+      "body": {
+        "$type": "string",
+        "$value": "{font.family}, sans-serif",
+        "$description": "Font with a fallback"
       }
     }
   }
