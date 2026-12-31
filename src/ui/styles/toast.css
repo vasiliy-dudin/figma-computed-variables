@@ -10,8 +10,13 @@
 	bottom: 100px;
 	left: 50%;
 	transform: translateX(-50%);
-	background: var(--color-bg-menu);
-	color: var(--figma-color-text-onbrand);
+	display: flex;
+	align-items: center;
+	gap: var(--space-8);
+	/* Fixed: it lies on the JSON field, which is dark in both themes, and Figma's dark green is lost there. */
+	background: #008043;
+	color: #ffffff;
+	box-shadow: var(--box-shadow-menu);
 	padding: var(--space-8) var(--space-12);
 	border-radius: var(--border-radius-6);
 	pointer-events: none;
