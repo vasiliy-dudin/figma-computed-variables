@@ -1,6 +1,6 @@
 import { autocompletion } from '@codemirror/autocomplete';
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
-import { syntaxTree } from '@codemirror/language';
+import { ensureSyntaxTree } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { listReferences } from '@core/references';
@@ -19,14 +19,18 @@ const OPEN_REFERENCE = /\{[^{}"]*$/;
 const REFERENCE_TEXT = /^[^{}"]*$/;
 const REST_OF_REFERENCE = /^[^{}"]*(?=\})/;
 const CLOSING_BRACE = '}';
+// The editor reads a large text in parts; the part up to the cursor may still be missing.
+const MAX_PARSE_MS = 50;
 // Before the label, which CodeMirror puts at 50.
 const SWATCH_POSITION = 20;
 
 /** Suggests tokens after an opening brace inside a value. */
 export function completeReference(context: CompletionContext): CompletionResult | null {
 	const opening = context.matchBefore(OPEN_REFERENCE);
-	const isInText = syntaxTree(context.state).resolveInner(context.pos, -1).name === 'String';
-	if (!opening || !isInText) return null;
+	if (!opening) return null;
+
+	const tree = ensureSyntaxTree(context.state, context.pos, MAX_PARSE_MS);
+	if (tree?.resolveInner(context.pos, -1).name !== 'String') return null;
 
 	return { from: opening.from + 1, options: listOptions(context.state.field(tokenModel)), validFor: REFERENCE_TEXT };
 }

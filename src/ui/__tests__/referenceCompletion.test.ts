@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CompletionContext } from '@codemirror/autocomplete';
 import { json } from '@codemirror/lang-json';
+import { ensureSyntaxTree } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import type { TransactionSpec } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
@@ -8,10 +9,13 @@ import { completeReference } from '../editor/referenceCompletion';
 import { tokenModel } from '../editor/tokenModel';
 
 const CURSOR = '|';
+// Without it, a busy computer could run out of the editor's own short time for reading the text.
+const MAX_PARSE_MS = 2000;
 
 function contextAt(textWithCursor: string): CompletionContext {
 	const pos = textWithCursor.indexOf(CURSOR);
 	const state = EditorState.create({ doc: textWithCursor.replace(CURSOR, ''), extensions: [json(), tokenModel] });
+	ensureSyntaxTree(state, state.doc.length, MAX_PARSE_MS);
 	return new CompletionContext(state, pos, false);
 }
 
