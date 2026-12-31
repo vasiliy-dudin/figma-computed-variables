@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listReferences, suggestReference } from '../references';
+import { createReferenceSuggester, listReferences, suggestReference } from '../references';
 import { createTokenMap } from '../tokenUtils';
 import type { TokenJSON } from '../types';
 
@@ -34,5 +34,24 @@ describe('suggestReference', () => {
 
 	it('suggests nothing when no token is close', () => {
 		expect(suggestReference('radius.large', references)).toBeUndefined();
+	});
+
+	it('suggests nothing when the name is much shorter or longer', () => {
+		expect(suggestReference('color', references)).toBeUndefined();
+		expect(suggestReference('color.surface.background', references)).toBeUndefined();
+	});
+});
+
+describe('createReferenceSuggester', () => {
+	it('gives the same answer for a name written in many places', () => {
+		const suggest = createReferenceSuggester(references);
+		expect([suggest('color.surfce'), suggest('radius.large'), suggest('color.surfce')]).toEqual(['color.surface', undefined, 'color.surface']);
+	});
+
+	it('stops searching after too many different names, but keeps the answers it has', () => {
+		const suggest = createReferenceSuggester(references);
+		suggest('color.surfce');
+		for (let i = 0; i < 100; i++) suggest(`unknown${i}`);
+		expect([suggest('color.surfce'), suggest('spacing.bse')]).toEqual(['color.surface', undefined]);
 	});
 });

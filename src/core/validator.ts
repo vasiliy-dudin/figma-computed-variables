@@ -6,7 +6,7 @@ import { amountSyntaxError } from './amountExpression';
 import { describeAmountProblem } from './amountProblem';
 import { CircularDependencyError } from './circularDependencyError';
 import { findNestedTokens } from './nestedTokens';
-import { listReferences, suggestReference } from './references';
+import { createReferenceSuggester, listReferences } from './references';
 import { validateValues } from './valueChecks';
 import { ZodIssue } from 'zod';
 
@@ -119,7 +119,7 @@ function checkCircular(
  */
 export function validateReferences(json: TokenJSON, tokenMap: TokenMap = createTokenMap(json)): ValidationError[] {
 	const errors: ValidationError[] = [];
-	const knownReferences = listReferences(json, tokenMap);
+	const suggest = createReferenceSuggester(listReferences(json, tokenMap));
 
 	for (const [collectionName, group] of Object.entries(json)) {
 		if (isExcluded(collectionName)) continue;
@@ -135,7 +135,7 @@ export function validateReferences(json: TokenJSON, tokenMap: TokenMap = createT
 				for (const ref of references) {
 					if (tokenMap.isAmbiguous(ref)) continue;
 					if (!tokenMap.has(ref)) {
-						const suggestion = suggestReference(ref, knownReferences);
+						const suggestion = suggest(ref);
 						errors.push({
 							collection: collectionName,
 							token: tokenPath,
