@@ -10,6 +10,7 @@ import { applyNoticeFor, importNoticeFor } from "@ui/applyNotice";
 import type { ApplyNoticeContent } from "@ui/applyNotice";
 import { Footer } from "@ui/components/Footer";
 import { Header } from "@ui/components/Header";
+import { RenameModal } from "@ui/components/RenameModal";
 import { EmptyState } from "@ui/components/EmptyState";
 import { StarterHint } from "@ui/components/StarterHint";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
@@ -17,6 +18,7 @@ import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
 import { replaceRange, showRange } from "@ui/editor/showRange";
 import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
+import type { RenameTarget } from "@ui/editor/tokenRename";
 import { useAutosave } from "@ui/useAutosave";
 import { useToast } from "@ui/useToast";
 import { validateText } from "@ui/validateText";
@@ -44,6 +46,7 @@ function App() {
 	// Set while the start screen is offered.
 	const [startVariableCount, setStartVariableCount] = useState<number | null>(null);
 	const [isStarterHintOpen, setIsStarterHintOpen] = useState(false);
+	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 	const [toast, showToast] = useToast();
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
 	const [storageError, setStorageError] = useState<string | null>(null);
@@ -80,7 +83,7 @@ function App() {
 				case 'IMPORT_ERROR':
 					// The editor view is where errors are shown.
 					setStartVariableCount(null);
-					setActionErrors([{ collection: 'figma', token: '', errorType: 'schema', message: msg.error }]);
+					showActionError(msg.error);
 					break;
 
 				case 'APPLY_SUCCESS':
@@ -128,6 +131,15 @@ function App() {
 	function updateStats(json: TokenJSON) {
 		setTokenCount(countTokens(json));
 		setCollectionCount(Object.keys(json).length);
+	}
+
+	function showActionError(message: string): void {
+		setActionErrors([{ collection: 'figma', token: '', errorType: 'schema', message }]);
+	}
+
+	function handleRenamed(newPath: string): void {
+		setRenameTarget(null);
+		showToast(`Renamed to ${newPath}`);
 	}
 
 	function withEditor(action: (view: EditorView) => void): void {
@@ -186,7 +198,7 @@ function App() {
 			/>
 
 			<div class="layout-fill">
-				<JsonEditor value={jsonText} onChange={setJsonText} errors={errors} viewRef={editorViewRef} />
+				<JsonEditor value={jsonText} onChange={setJsonText} errors={errors} onRename={setRenameTarget} viewRef={editorViewRef} />
 			</div>
 
 			{errors.length > 0 && (
@@ -212,6 +224,15 @@ function App() {
 				hasErrors={validationErrors.length > 0}
 				isEmpty={isEditorEmpty}
 				applyStatus={applyStatus}
+			/>
+
+			<RenameModal
+				target={renameTarget}
+				jsonText={jsonText}
+				viewRef={editorViewRef}
+				onClose={() => setRenameTarget(null)}
+				onRenamed={handleRenamed}
+				onUndoFailed={showActionError}
 			/>
 
 			{toast && <Toast key={toast.id} message={toast.message} />}

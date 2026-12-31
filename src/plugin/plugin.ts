@@ -3,6 +3,7 @@ import { PLUGIN_CHANNEL } from "@plugin/plugin.network";
 import { Networker } from "monorepo-networker";
 import { loadJSON, saveJSON } from "@plugin/storage";
 import { readVariableCollections } from "@plugin/variableReader";
+import { renameVariable } from "@plugin/renameVariable";
 import { applyToVariables } from "@plugin/variableWriter";
 import { validate } from "@core/validator";
 import { parseOrderedJson, toPlainJson } from "@core/orderedJson";
@@ -21,6 +22,9 @@ interface PendingApply {
 let pendingApply: PendingApply | null = null;
 let applyStatus: ApplyStatus = 'idle';
 let applyInFlight = false;
+// Apply and renames run one after another: an Apply that starts before a rename has finished would
+// not find the variable, and would create a second one.
+let variableWrites: Promise<void> = Promise.resolve();
 
 async function bootstrap() {
 	Networker.initialize(PLUGIN, PLUGIN_CHANNEL);
@@ -64,6 +68,12 @@ async function bootstrap() {
 					break;
 				}
 
+				case 'RENAME_VARIABLE': {
+					await enqueueVariableWrite(() => renameVariable(msg.rename));
+					sendToUI({ type: 'RENAME_SUCCESS' });
+					break;
+				}
+
 				case 'RESIZE_WINDOW': {
 					figma.ui.resize(msg.width, msg.height);
 					break;
@@ -75,6 +85,8 @@ async function bootstrap() {
 				sendToUI({ type: 'SAVE_ERROR' });
 			} else if (msg.type === 'IMPORT_VARIABLES') {
 				sendToUI({ type: 'IMPORT_ERROR', error: err instanceof Error ? err.message : String(err) });
+			} else if (msg.type === 'RENAME_VARIABLE') {
+				sendToUI({ type: 'RENAME_ERROR', error: err instanceof Error ? err.message : String(err) });
 			} else {
 				sendToUI({
 					type: 'APPLY_ERROR',
@@ -123,6 +135,14 @@ async function sendStartupInfo(hasSavedText: boolean): Promise<void> {
 	}
 }
 
+/** Runs the write after those before it, even failed ones; returns its own result. */
+function enqueueVariableWrite(write: () => Promise<void>): Promise<void> {
+	const result = variableWrites.then(write);
+	// The caller reports the failure; here it must only not stop the writes that follow.
+	variableWrites = result.catch(() => undefined);
+	return result;
+}
+
 function queueApply(jsonText: string): void {
 	const document = parseOrderedJson(jsonText);
 	const validationResult = validate(toPlainJson(document));
@@ -139,7 +159,7 @@ function queueApply(jsonText: string): void {
 		return;
 	}
 
-	void processApplyQueue();
+	void enqueueVariableWrite(processApplyQueue);
 }
 
 async function processApplyQueue(): Promise<void> {
@@ -181,7 +201,7 @@ async function processApplyQueue(): Promise<void> {
 		applyInFlight = false;
 		if (pendingApply) {
 			sendApplyStatus('queued');
-			void processApplyQueue();
+			void enqueueVariableWrite(processApplyQueue);
 		} else {
 			sendApplyStatus('idle');
 		}

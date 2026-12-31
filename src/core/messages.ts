@@ -2,11 +2,19 @@ import { SavedTokens, TokenJSON, ValidationError } from './types';
 
 export type ApplyStatus = 'idle' | 'running' | 'queued';
 
+/** A token's old and new path, without the collection. */
+export interface TokenRename {
+	collection: string;
+	from: string;
+	to: string;
+}
+
 // UI → Plugin messages
 export type UIToPluginMessage =
 	| { type: 'IMPORT_VARIABLES' }
 	| { type: 'APPLY_TO_VARIABLES'; jsonText: string }
 	| { type: 'SAVE_JSON'; jsonText: string }
+	| { type: 'RENAME_VARIABLE'; rename: TokenRename }
 	| { type: 'RESIZE_WINDOW'; width: number; height: number };
 
 // Plugin → UI messages
@@ -20,6 +28,8 @@ export type PluginToUIMessage =
 	| { type: 'APPLY_SUCCESS'; preservedComposedColors: number; rejectedComposedColors: number }
 	| { type: 'APPLY_ERROR'; errors: ValidationError[] }
 	| { type: 'SAVE_ERROR' }
+	| { type: 'RENAME_SUCCESS' }
+	| { type: 'RENAME_ERROR'; error: string }
 	| { type: 'LOAD_JSON'; saved: SavedTokens | null }
 	| { type: 'LOAD_ERROR' }
 	// variableCount is 0 when showStartScreen is false: nothing needs it then.

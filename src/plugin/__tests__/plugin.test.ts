@@ -90,6 +90,44 @@ describe('plugin messages — written order', () => {
 	});
 });
 
+describe('plugin messages — rename', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('finishes the rename before an Apply sent right after it, so no second variable appears', async () => {
+		const file = activateEmptyFileMock();
+		addPluginHost(new Map());
+		const { handleMessage, sent } = await startPlugin();
+		const textWith = (name: string): string => JSON.stringify({ base: { [name]: { $type: 'number', $value: 1 } } });
+		await handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText: textWith('gap') });
+		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(1));
+
+		void handleMessage({ type: 'RENAME_VARIABLE', rename: { collection: 'base', from: 'gap', to: 'space' } });
+		void handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText: textWith('space') });
+		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(2));
+
+		expect(sentOfType(sent, 'RENAME_SUCCESS')).toHaveLength(1);
+		expect([...file.variables.values()].map(variable => variable.name)).toEqual(['space']);
+	});
+
+	it('reports a refused rename, and Apply still works after it', async () => {
+		const file = activateEmptyFileMock();
+		addPluginHost(new Map());
+		const { handleMessage, sent } = await startPlugin();
+		const jsonText = JSON.stringify({ base: { a: { $type: 'number', $value: 1 }, b: { $type: 'number', $value: 2 } } });
+		await handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText });
+		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(1));
+
+		await handleMessage({ type: 'RENAME_VARIABLE', rename: { collection: 'base', from: 'a', to: 'b' } });
+		expect(sentOfType(sent, 'RENAME_ERROR')).toHaveLength(1);
+
+		await handleMessage({ type: 'APPLY_TO_VARIABLES', jsonText });
+		await vi.waitFor(() => expect(sentOfType(sent, 'APPLY_SUCCESS')).toHaveLength(2));
+		expect([...file.variables.values()].map(variable => variable.name)).toEqual(['a', 'b']);
+	});
+});
+
 describe('plugin messages — import', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();

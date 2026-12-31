@@ -54,7 +54,8 @@ function collectPaths(object: SyntaxNode, parentPath: string[], jsonText: string
 	}
 }
 
-function readKey(quoted: string): string {
+/** Returns the key that a quoted JSON string stands for. */
+export function readKey(quoted: string): string {
 	try {
 		return String(JSON.parse(quoted));
 	} catch {
@@ -65,6 +66,32 @@ function readKey(quoted: string): string {
 
 function rangeOf({ from, to }: SyntaxNode): TextRange {
 	return { from, to };
+}
+
+export interface ReferencePosition extends TextRange {
+	/** The path as written between the braces. */
+	path: string;
+}
+
+const REFERENCE = /\{([^{}"]+)\}/g;
+
+/** Finds every token reference written in a value, without its braces. */
+export function findReferences(jsonText: string): ReferencePosition[] {
+	const references: ReferencePosition[] = [];
+	jsonLanguage.parser.parse(jsonText).iterate({
+		enter({ name, node }) {
+			if (name !== 'Property') return;
+			const key = node.getChild('PropertyName');
+			if (!key || readKey(jsonText.slice(key.from, key.to)) !== TOKEN_VALUE_KEY) return;
+
+			for (const match of jsonText.slice(key.to, node.to).matchAll(REFERENCE)) {
+				const from = key.to + match.index + 1;
+				references.push({ path: readKey(`"${match[1]}"`), from, to: from + match[1].length });
+			}
+			return false;
+		},
+	});
+	return references;
 }
 
 /** Returns the most exact place for an error: the wrong part of the value, the value, or the token. */

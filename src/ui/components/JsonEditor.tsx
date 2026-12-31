@@ -12,7 +12,10 @@ import { jsonHighlight } from '@ui/editor/jsonHighlight';
 import { markProblems } from '@ui/editor/problemMarks';
 import { referenceCompletion } from '@ui/editor/referenceCompletion';
 import { searchPanel } from '@ui/editor/searchPanel';
+import { followUndoneRenames } from '@ui/editor/tokenRename';
+import type { RenameTarget } from '@ui/editor/tokenRename';
 import { valueGutter } from '@ui/editor/valueGutter';
+import { sendToPlugin } from '@ui/messaging';
 
 const PLACEHOLDER = 'Paste your JSON here';
 
@@ -21,11 +24,13 @@ interface JsonEditorProps {
 	onChange: (value: string) => void;
 	/** Underlined in the text. Must stay the same array until the errors change. */
 	errors: ValidationError[];
+	/** Asked for from the search panel. Only the first one is used, so it must not depend on later state. */
+	onRename: (target: RenameTarget) => void;
 	/** Filled with the editor, so that buttons outside it can open search or show a line. */
 	viewRef: RefObject<EditorView | null>;
 }
 
-export function JsonEditor({ value, onChange, errors, viewRef }: JsonEditorProps) {
+export function JsonEditor({ value, onChange, errors, onRename, viewRef }: JsonEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -39,7 +44,8 @@ export function JsonEditor({ value, onChange, errors, viewRef }: JsonEditorProps
 				json(),
 				editorTheme,
 				jsonHighlight,
-				searchPanel,
+				searchPanel(onRename),
+				followUndoneRenames(rename => sendToPlugin({ type: 'RENAME_VARIABLE', rename })),
 				valueGutter,
 				referenceCompletion,
 				keepCursorVisible(),

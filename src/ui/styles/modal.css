@@ -11,6 +11,20 @@
 	margin: 0;
 }
 
+.modal-label {
+	display: block;
+	margin-bottom: var(--space-4);
+}
+
+.modal-hint {
+	margin: var(--space-8) 0 var(--space-16);
+	color: var(--figma-color-text-secondary);
+}
+
+.modal-hint--error {
+	color: var(--figma-color-text-danger);
+}
+
 .modal-actions {
 	display: flex;
 	justify-content: flex-end;

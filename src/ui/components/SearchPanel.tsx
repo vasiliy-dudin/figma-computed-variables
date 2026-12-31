@@ -13,18 +13,24 @@ import {
 import { runScopeHandlers } from '@codemirror/view';
 import type { EditorView } from '@codemirror/view';
 import { countMatches, matchLabel } from '@ui/editor/searchMatches';
+import { tokenModel } from '@ui/editor/tokenModel';
+import { findRenameTarget } from '@ui/editor/tokenRename';
+import type { RenameTarget } from '@ui/editor/tokenRename';
 
 type QueryChange = Partial<Pick<SearchQuery, 'search' | 'replace' | 'caseSensitive' | 'wholeWord' | 'regexp'>>;
 
 interface SearchPanelProps {
 	view: EditorView;
+	onRename: (target: RenameTarget) => void;
 }
 
 /** Find and replace, shown by the editor above the text. */
-export function SearchPanel({ view }: SearchPanelProps) {
+export function SearchPanel({ view, onRename }: SearchPanelProps) {
 	const query = getSearchQuery(view.state);
 	const matches = countMatches(view.state, query);
 	const hasNoMatches = matches.total === 0;
+	const { json, isCurrent } = view.state.field(tokenModel);
+	const renameTarget = isCurrent && !query.regexp ? findRenameTarget(json, view.state.doc.toString(), query.search) : null;
 
 	function changeQuery(change: QueryChange): void {
 		const { search, replace, caseSensitive, wholeWord, regexp } = query;
@@ -91,6 +97,12 @@ export function SearchPanel({ view }: SearchPanelProps) {
 				<Checkbox value={query.wholeWord} onValueChange={(wholeWord: boolean) => changeQuery({ wholeWord })}>Whole words</Checkbox>
 				<Checkbox value={query.regexp} onValueChange={(regexp: boolean) => changeQuery({ regexp })}>Regular expression</Checkbox>
 			</div>
+			{renameTarget && (
+				<div class="hint">
+					<span class="hint-text">{renameTarget.path} is a token. Rename it everywhere?</span>
+					<Button secondary onClick={() => onRename(renameTarget)}>Rename token</Button>
+				</div>
+			)}
 		</div>
 	);
 }

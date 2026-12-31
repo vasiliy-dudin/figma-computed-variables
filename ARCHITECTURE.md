@@ -28,6 +28,7 @@ The plugin operates in two isolated runtime environments that communicate exclus
 src/
 ├── plugin/                 # Plugin sandbox code
 │   ├── plugin.ts          # Main entry, message routing
+│   ├── renameVariable.ts # Renames a token's variable in place
 │   ├── variableReader.ts  # Import Figma → TokenJSON
 │   ├── variableWriter.ts  # Apply TokenJSON → Figma (second pass: values)
 │   ├── prepareVariables.ts # Apply, first pass: collections, modes, variables
@@ -53,6 +54,7 @@ src/
 │   │   ├── searchMatches.ts  # Match count next to the search field
 │   │   ├── tokenPositions.ts # Where an error's token is written in the text
 │   │   ├── showRange.ts      # Selects or replaces a place and scrolls to it
+│   │   ├── tokenRename.ts    # Renames a token and its references; undo renames the variable back
 │   │   ├── problemMarks.ts   # Underlines errors and offers "Change to …"
 │   │   ├── tokenModel.ts     # Tokens in the text and their computed values
 │   │   ├── valueGutter.ts    # Column on the right with computed values
@@ -65,6 +67,7 @@ src/
 │       ├── StarterHint.tsx  # What to try in the starter example
 │       ├── JsonEditor.tsx
 │       ├── SearchPanel.tsx
+│       ├── RenameModal.tsx  # New name of a token; Figma first, then the JSON
 │       ├── Header.tsx
 │       ├── Toolbar.tsx
 │       ├── ImportConfirmModal.tsx
@@ -114,6 +117,9 @@ UI                          Plugin
 │                           │
 ├─ SAVE_JSON ──────────────>│ (autosave; answered only by SAVE_ERROR)
 │                           │
+├─ RENAME_VARIABLE ────────>│
+│<─────────── RENAME_SUCCESS┤ (or RENAME_ERROR; the JSON changes only after this)
+│                           │
 │<────────────── LOAD_JSON ──┤ (on plugin startup)
 │<─────────── STARTUP_INFO ──┤ (whether to show the start screen)
 ```
@@ -124,6 +130,7 @@ UI                          Plugin
 - `IMPORT_VARIABLES` — read all Figma variables
 - `APPLY_TO_VARIABLES` — write the editor text to Figma
 - `SAVE_JSON` — persist the editor text to clientStorage, as written, valid or not
+- `RENAME_VARIABLE` — rename a token's variable in place, so that layers stay linked; also sent when undo or redo brings back the other name. Runs one after another with Apply
 
 **Plugin → UI:**
 - `IMPORT_SUCCESS` — imported TokenJSON, and its text in Figma's order
@@ -131,6 +138,8 @@ UI                          Plugin
 - `APPLY_SUCCESS` — variables updated
 - `APPLY_ERROR` — validation errors
 - `SAVE_ERROR` — storage failed
+- `RENAME_SUCCESS` — the variable has the new name, or the token was never applied
+- `RENAME_ERROR` — Figma has another variable with that name, or refused
 - `LOAD_JSON` — restored from storage: the saved text and its TokenJSON (`null` if the text is not valid token JSON)
 - `LOAD_ERROR` — the stored entry could not be read
 - `STARTUP_INFO` — whether to show the start screen (nothing is saved), and how many variables the file has

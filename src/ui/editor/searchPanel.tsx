@@ -3,10 +3,13 @@ import { search, setSearchQuery } from '@codemirror/search';
 import type { Extension } from '@codemirror/state';
 import type { EditorView, Panel, ViewUpdate } from '@codemirror/view';
 import { SearchPanel } from '@ui/components/SearchPanel';
+import type { RenameTarget } from './tokenRename';
 
-function createSearchPanel(view: EditorView): Panel {
+type RenameHandler = (target: RenameTarget) => void;
+
+function createSearchPanel(view: EditorView, onRename: RenameHandler): Panel {
 	const dom = document.createElement('div');
-	const show = () => render(<SearchPanel view={view} />, dom);
+	const show = () => render(<SearchPanel view={view} onRename={onRename} />, dom);
 	show();
 
 	return {
@@ -22,4 +25,6 @@ function createSearchPanel(view: EditorView): Panel {
 }
 
 /** Replaces CodeMirror's search form with one built from the Figma UI package. */
-export const searchPanel: Extension = search({ createPanel: createSearchPanel });
+export function searchPanel(onRename: RenameHandler): Extension {
+	return search({ createPanel: view => createSearchPanel(view, onRename) });
+}
