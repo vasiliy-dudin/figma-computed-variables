@@ -3,7 +3,7 @@
 	bottom: 0;
 	right: 0;
 	width: 24px;
-	height: 24px;
+	height: var(--resize-handle-height);
 	cursor: nwse-resize;
 	display: flex;
 	align-items: center;

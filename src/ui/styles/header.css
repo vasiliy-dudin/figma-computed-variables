@@ -1,5 +1,7 @@
 .header {
 	display: flex;
+	/* A narrow window has no room for both groups in one row. */
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space-8);
 	padding: var(--space-12);

@@ -74,8 +74,9 @@ src/
 │       ├── JsonEditor.tsx
 │       ├── SearchPanel.tsx
 │       ├── RenameModal.tsx  # New name of a token; Figma first, then the JSON
-│       ├── Header.tsx
-│       ├── Toolbar.tsx
+│       ├── Header.tsx       # Row above the editor: Toolbar and help
+│       ├── Toolbar.tsx      # Import, example, find and replace
+│       ├── Footer.tsx       # Row below the editor: counts, saved state, Apply
 │       ├── ImportConfirmModal.tsx
 │       ├── ErrorDisplay.tsx
 │       └── StorageErrorBanner.tsx

@@ -2,11 +2,8 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-12);
-	border-top: 1px solid var(--figma-color-border);
-	background: var(--figma-color-bg-secondary);
-	/* Keeps its height with no text, so that the buttons above stay away from the resize corner. */
-	min-height: var(--space-32);
-	padding: var(--space-6) var(--space-12);
+	/* The bottom edge stays clear of the corner that resizes the window. */
+	padding: var(--space-12) var(--space-12) var(--resize-handle-height);
 	font-size: var(--font-size-12);
 	color: var(--figma-color-text-secondary);
 	flex-shrink: 0;
@@ -16,4 +13,9 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-4);
+}
+
+.footer-apply {
+	margin-left: auto;
+	font-size: var(--font-size-base);
 }

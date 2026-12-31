@@ -184,11 +184,15 @@ function App() {
 
 	return (
 		<div class="layout-column">
-			<Header
-				onToggleSearch={() => withEditor(toggleSearchPanel)}
-				isSearchOpen={isSearchOpen}
-				isEditorEmpty={isEditorEmpty}
-			/>
+			<Header>
+				<Toolbar
+					onImport={handleImport}
+					onLoadExample={openExampleModal}
+					onToggleSearch={() => withEditor(toggleSearchPanel)}
+					isSearchOpen={isSearchOpen}
+					isEmpty={isEditorEmpty}
+				/>
+			</Header>
 
 			<div class="layout-fill">
 				<JsonEditor
@@ -217,10 +221,10 @@ function App() {
 
 			{isStarterHintOpen && !isEditorEmpty && <StarterHint onClose={() => setIsStarterHintOpen(false)} />}
 
-			<Toolbar
-				onImport={handleImport}
+			<Footer
+				{...tokenStats}
+				isSaved={isSaved && !isEditorEmpty}
 				onApply={handleApply}
-				onLoadExample={openExampleModal}
 				hasErrors={validationErrors.length > 0}
 				isEmpty={isEditorEmpty}
 				applyStatus={applyStatus}
@@ -236,10 +240,8 @@ function App() {
 			/>
 
 			{exampleModal}
-
 			<Toast toast={toast} />
 
-			<Footer {...tokenStats} isSaved={isSaved && !isEditorEmpty} />
 			<ResizeHandle />
 		</div>
 	);

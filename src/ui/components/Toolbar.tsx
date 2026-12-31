@@ -1,48 +1,39 @@
-import { Button } from '@create-figma-plugin/ui';
+import { Button, IconButton, IconClose16 } from '@create-figma-plugin/ui';
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import { ImportConfirmModal } from './ImportConfirmModal';
-import type { ApplyStatus } from '@core/messages';
 
 interface ToolbarProps {
 	onImport: () => void;
-	onApply: () => void;
 	onLoadExample: () => void;
-	hasErrors: boolean;
+	onToggleSearch: () => void;
+	isSearchOpen: boolean;
 	isEmpty: boolean;
-	applyStatus: ApplyStatus;
 }
 
-export function Toolbar({
-	onImport,
-	onApply,
-	onLoadExample,
-	hasErrors,
-	isEmpty,
-	applyStatus,
-}: ToolbarProps) {
+/** What can be done with the text in the editor: fill it, and search in it. */
+export function Toolbar({ onImport, onLoadExample, onToggleSearch, isSearchOpen, isEmpty }: ToolbarProps) {
 	const [isImportConfirmOpen, setIsImportConfirmOpen] = useState(false);
+	// Clearing the text while the panel is open must leave a way to close it.
+	const canToggleSearch = !isEmpty || isSearchOpen;
 
 	function handleImportConfirm(): void {
 		setIsImportConfirmOpen(false);
 		onImport();
 	}
 
-	if (isEmpty) {
-		return (
-			<div class="toolbar">
-				<Button onClick={onImport} secondary>Import from Variables</Button>
-				<Button onClick={onLoadExample} secondary>Load an example</Button>
-			</div>
-		);
-	}
-
 	return (
-		<div class="toolbar toolbar--between">
-			<Button onClick={() => setIsImportConfirmOpen(true)} secondary>Import from Variables</Button>
-			<Button onClick={onApply} disabled={hasErrors || applyStatus === 'running'}>
-				{applyStatus === 'queued' ? 'Apply queued…' : applyStatus === 'running' ? 'Applying…' : 'Apply to Variables'}
-			</Button>
+		<div class="toolbar">
+			<Button onClick={isEmpty ? onImport : () => setIsImportConfirmOpen(true)} secondary>Import from Variables</Button>
+			{isEmpty && <Button onClick={onLoadExample} secondary>Load an example</Button>}
+			{canToggleSearch && (
+				<Button aria-expanded={isSearchOpen} onClick={onToggleSearch} secondary>Find and replace</Button>
+			)}
+			{isSearchOpen && (
+				<IconButton aria-label="Close find and replace" title="Close" onClick={onToggleSearch}>
+					<IconClose16 />
+				</IconButton>
+			)}
 			<ImportConfirmModal
 				open={isImportConfirmOpen}
 				onClose={() => setIsImportConfirmOpen(false)}
