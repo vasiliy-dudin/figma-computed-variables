@@ -1,35 +1,35 @@
-# Computed Variables — Figma Plugin
+# Computed Variables
 
-A Figma plugin for design systems that need expression-based tokens.
+A Figma plugin that adds formulas to variables and design tokens.
 
-Tokens are defined in JSON with math, color modifier functions, and alias references. The plugin evaluates them and writes the computed values to Figma Variables.
+[Install on Figma](https://www.figma.com/community/plugin/1620466456228016831/computed-variables) · [Documentation](https://vasiliy-dudin.github.io/figma-computed-variables/)
 
 ## What it does
 
-- **Modifies colors with functions** — lighten, darken, shift hue, or change opacity right inside the token value
-- **Evaluates math expressions** — token values can reference other variables and use arithmetic: `"{spacing.base} * 2"`
-- **Concatenates text tokens** — combine a variable reference with a static string: `"{font.family}, sans-serif"`
-- **Adds OKLCH support** — a perceptually uniform color space where lightness steps look consistent across all hues
-- **Imports existing Variables** — read existing Figma Variables and convert them to JSON, with all aliases preserved
+- **Changes colors with functions.** Lighten or darken a color, shift its hue or change its opacity right in the token value.
+- **Does the math.** Calculate a value from another token: `"{spacing.base} * 2"`.
+- **Joins text.** Add your own text to a token: `"{font.family}, sans-serif"`.
+- **Supports OKLCH.** In this color format, equal lightness steps look equal to the eye, whatever the hue.
+- **Imports your variables.** Turns the variables you already have in Figma into JSON and keeps their aliases.
 
 ## How it works
 
-1. **Get the JSON** — start from scratch, or hit *Import from Variables* to convert existing Figma Variables to JSON in one click
-2. **Add expressions** — replace static values with expressions — manually or with an AI agent
-3. **Apply** — the plugin will check all the expressions and save the computed values to Figma Variables
+1. **Get the JSON.** Write it from scratch, or click *Import from Variables* to turn your Figma variables into JSON.
+2. **Add formulas.** Replace fixed values with formulas, by hand or with an AI agent.
+3. **Apply.** The plugin checks the formulas and writes the results to Figma Variables.
 
-> **Recommendation:** treat the JSON file as the single source of truth. Store it on GitHub — versioned, reviewable, portable. Use the same file for Figma and your frontend token pipeline. Figma Variables become an output, not the source.
+> **Keep the JSON file as your source of truth.** Store it on GitHub, where you can review changes and go back to older versions. Your frontend can use the same file. Figma Variables are then just the output.
 
-## Expressions
+## Formulas
 
-| Expression | Example | Result |
+| Formula | Example | Result |
 |---|---|---|
 | Alias | `"{color.primary}"` | `#0066FF` |
 | Math | `"{spacing.base} * 2"`, `"Math.round({spacing.base} * 1.3)"` | `16`, `10` |
 | Merge text | `"{font.family}, sans-serif"` | `Inter, sans-serif` |
 | Opacity | `"alpha({color.primary}, 50%)"` | `rgba(0, 102, 255, 0.5)` |
-| Opacity (token reference) | `"alpha({color.primary}, {opacity.subtle})"` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.05)` |
-| Opacity (expression) | `"alpha({color.primary}, {opacity.subtle} * 2)"` — `opacity.subtle = 0.05` | `rgba(0, 102, 255, 0.1)` |
+| Opacity from a token | `"alpha({color.primary}, {opacity.subtle})"` | `rgba(0, 102, 255, 0.05)` |
+| Opacity with math | `"alpha({color.primary}, 25% * 2)"` | `rgba(0, 102, 255, 0.5)` |
 | Darken | `"darken({color.primary}, 30%)"` | `#0027C3` |
 | Lighten | `"lighten({color.primary}, 30%)"` | `#3992FF` |
 | Saturate | `"saturate({color.primary}, 50%)"` | `#003BFF` |
@@ -39,7 +39,17 @@ Tokens are defined in JSON with math, color modifier functions, and alias refere
 | Plain number | `8` | `8` |
 | Plain text | `"Inter"` | `Inter` |
 
-> Amounts can also reference another token, e.g. `"alpha({color.primary}, {opacity.subtle})"`. That token can hold a percentage (`5%`) or a decimal (`0.05`) — for `hueShift()`, just degrees. An amount can also be arithmetic, e.g. `"alpha({color.primary}, {opacity.subtle} * 2)"`.
+In these examples, `spacing.base` is `8` and `opacity.subtle` is `0.05`.
+
+The amount in a color function can be a number with a unit (`30%`, `30deg`), a token or math, such as `{opacity.hover} * 2`. An amount token can hold `5%` or `0.05`, and for `hueShift()` it holds degrees. In math, you can leave units out.
+
+### `alpha()` stays linked in Figma
+
+`"alpha({color.primary}, 50%)"` becomes a reference to `color/primary` at 50% opacity, so it follows the base color. To link the opacity token too, give it `"$scope": "COLOR_OPACITY"` and write `60` for 60%, as Figma does.
+
+- Nested `alpha()` links to the original color and multiplies the opacities: 50% of 50% is 25%. Import brings it back in this short form.
+- Opacity with math is saved as a number, because Figma can't multiply. The color stays linked.
+- A base color with its own transparency, such as `#0066FF80`, gives a fixed color with no link.
 
 ### Accepted color formats
 
@@ -51,10 +61,9 @@ Tokens are defined in JSON with math, color modifier functions, and alias refere
 | OKLCH | `"oklch(0.5 0.22 265)"` |
 | OKLCH + alpha | `"oklch(0.5 0.22 265 / 0.5)"` |
 
-
 ## Excluding tokens
 
-Prefix any key with `_` to exclude it from being applied to Figma Variables. Works at any nesting level: collection, group, or individual token.
+Start a name with `_`, and the plugin won't add it to Figma Variables. This works for a collection, a group or a single token.
 
 ```json
 {
@@ -69,13 +78,12 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
 }
 ```
 
-`_base` is a helper — it is not created as a Figma Variable. `xs`–`xl` are applied with their computed values.
+Here `_base` is only a helper. The sizes from `xs` to `xl` become variables with computed values.
 
 ## Examples
 
-`angle._accent` does not become a variable: its name starts with `_`. `opacity.selected` holds `12` and means 12% because of its `COLOR_OPACITY` scope.
+### One mode
 
-### Simple example with one mode
 ```json
 {
   "foundation": {
@@ -142,10 +150,31 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
 }
 ```
 
-### Two modes, Description, Scope
+The `semantic` collection in Figma after Apply:
+
+| Variable | Value |
+|---|---|
+| `color/background` | alias of `color/white` |
+| `color/text` | alias of `color/black` |
+| `color/button` | alias of `color/blue` |
+| `color/buttonHover` | `#0049E1` |
+| `color/success` | `#25984D` |
+| `color/accent` | `#7D47F4` |
+| `color/selected` | `color/blue` at 12% opacity |
+| `color/pressed` | `color/blue` at 24% opacity |
+| `spacing/small` | `4` |
+| `spacing/medium` | `16` |
+| `spacing/large` | `26` |
+| `font/body` | `Inter, sans-serif` |
+
+`angle._accent` has no variable because its name starts with `_`.
+
+### Two modes, descriptions and scopes
+
 A token with one value has it in every mode.
 
 `$scope` sets where a variable appears in Figma's pickers. Leave it out and Apply keeps the variable's current scope; write `"ALL"` to show it everywhere, or `[]` to hide it from every picker.
+
 ```json
 {
   "foundation": {
