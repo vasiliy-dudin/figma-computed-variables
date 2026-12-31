@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { validate } from '../validator.ts';
 import { generateExampleJSON } from '../constants.ts';
+import { STARTER_EXAMPLE } from '../starterExample.ts';
 import type { TokenJSON } from '../types';
 import { EXAMPLE_TOKEN_JSON } from './legacyExampleTokens.ts';
 
@@ -60,6 +61,10 @@ describe('validate — valid inputs', () => {
 	it('returns valid for the former first-run example JSON', () => {
 		const result = validate(EXAMPLE_TOKEN_JSON);
 		expect(result.valid).toBe(true);
+	});
+
+	it('returns valid for the starter example', () => {
+		expect(validate(STARTER_EXAMPLE).valid).toBe(true);
 	});
 
 	it('returns valid for generateExampleJSON output (all option combinations)', () => {

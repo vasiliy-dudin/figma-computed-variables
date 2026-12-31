@@ -22,5 +22,6 @@ export type PluginToUIMessage =
 	| { type: 'SAVE_ERROR' }
 	| { type: 'LOAD_JSON'; saved: SavedTokens | null }
 	| { type: 'LOAD_ERROR' }
-	| { type: 'STARTUP_INFO'; hasVariables: boolean }
+	// variableCount is 0 when showStartScreen is false: nothing needs it then.
+	| { type: 'STARTUP_INFO'; showStartScreen: boolean; variableCount: number }
 	| { type: 'APPLY_STATUS'; state: ApplyStatus };

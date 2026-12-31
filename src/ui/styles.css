@@ -9,6 +9,7 @@
 @import './styles/search-panel.css';
 @import './styles/footer.css';
 @import './styles/empty-state.css';
+@import './styles/hint.css';
 @import './styles/dropdown.css';
 @import './styles/resize-handle.css';
 @import './styles/modal.css';

@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { EditorView, basicSetup } from 'codemirror';
-import { keymap } from '@codemirror/view';
+import { keymap, placeholder } from '@codemirror/view';
 import { json } from '@codemirror/lang-json';
 import { EditorState, Transaction } from '@codemirror/state';
 import type { RefObject } from 'preact';
@@ -13,6 +13,8 @@ import { markProblems } from '@ui/editor/problemMarks';
 import { referenceCompletion } from '@ui/editor/referenceCompletion';
 import { searchPanel } from '@ui/editor/searchPanel';
 import { valueGutter } from '@ui/editor/valueGutter';
+
+const PLACEHOLDER = 'Paste your JSON here';
 
 interface JsonEditorProps {
 	value: string;
@@ -33,6 +35,7 @@ export function JsonEditor({ value, onChange, errors, viewRef }: JsonEditorProps
 			doc: value,
 			extensions: [
 				basicSetup,
+				placeholder(PLACEHOLDER),
 				json(),
 				editorTheme,
 				jsonHighlight,

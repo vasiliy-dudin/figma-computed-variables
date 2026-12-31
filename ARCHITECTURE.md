@@ -61,6 +61,8 @@ src/
 │   │   └── cursorVisibility.ts # Keeps the typed line in view when the editor shrinks
 │   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
+│       ├── EmptyState.tsx   # First screen of a file without saved JSON
+│       ├── StarterHint.tsx  # What to try in the starter example
 │       ├── JsonEditor.tsx
 │       ├── SearchPanel.tsx
 │       ├── Header.tsx
@@ -88,6 +90,7 @@ src/
 │   ├── orderedJson.ts   # JSON parse/stringify that keeps key order (Maps)
 │   ├── orderedTokenTree.ts # Import: token tree in Figma's order, and its JSON text
 │   ├── writtenOrder.ts  # Apply: order of collections, tokens, modes in the editor text
+│   ├── starterExample.ts # The small example of the first screen
 │   └── constants.ts     # Type mappings, defaults
 │
 └── common/              # Networker configuration
@@ -112,6 +115,7 @@ UI                          Plugin
 ├─ SAVE_JSON ──────────────>│ (autosave; answered only by SAVE_ERROR)
 │                           │
 │<────────────── LOAD_JSON ──┤ (on plugin startup)
+│<─────────── STARTUP_INFO ──┤ (whether to show the start screen)
 ```
 
 ### Message Types
@@ -129,6 +133,7 @@ UI                          Plugin
 - `SAVE_ERROR` — storage failed
 - `LOAD_JSON` — restored from storage: the saved text and its TokenJSON (`null` if the text is not valid token JSON)
 - `LOAD_ERROR` — the stored entry could not be read
+- `STARTUP_INFO` — whether to show the start screen (nothing is saved), and how many variables the file has
 
 ## Data Model
 

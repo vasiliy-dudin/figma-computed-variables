@@ -35,7 +35,7 @@ async function bootstrap() {
 	console.log("Computed Variables plugin initialized");
 	sendApplyStatus(applyStatus);
 
-	const shouldOpenEditor = await loadSavedTokens();
+	const hasSavedText = await loadSavedTokens();
 
 	// Listen for messages from UI. Registered before the variables are read, which can take long
 	// in a large file: the editor is already usable, and its autosaves would be lost.
@@ -89,12 +89,12 @@ async function bootstrap() {
 		}
 	});
 
-	await sendStartupInfo(shouldOpenEditor);
+	await sendStartupInfo(hasSavedText);
 }
 
 bootstrap();
 
-/** Send the saved text to the UI; returns whether the editor must open even in a file without variables. */
+/** Send the saved text to the UI; returns whether there is any, so that the editor opens and not the start screen. */
 async function loadSavedTokens(): Promise<boolean> {
 	try {
 		const saved = await loadJSON();
@@ -103,15 +103,21 @@ async function loadSavedTokens(): Promise<boolean> {
 	} catch (err) {
 		console.error("Error loading saved JSON:", err);
 		sendToUI({ type: 'LOAD_ERROR' });
-		// The empty state would hide the error, and starting from it would overwrite the stored entry.
+		// The start screen would hide the error, and starting from it would overwrite the stored entry.
 		return true;
 	}
 }
 
-async function sendStartupInfo(shouldOpenEditor: boolean): Promise<void> {
+async function sendStartupInfo(hasSavedText: boolean): Promise<void> {
+	if (hasSavedText) {
+		sendToUI({ type: 'STARTUP_INFO', showStartScreen: false, variableCount: 0 });
+		return;
+	}
+
 	try {
 		const collections = await figma.variables.getLocalVariableCollectionsAsync();
-		sendToUI({ type: 'STARTUP_INFO', hasVariables: collections.length > 0 || shouldOpenEditor });
+		const variableCount = collections.reduce((count, { variableIds }) => count + variableIds.length, 0);
+		sendToUI({ type: 'STARTUP_INFO', showStartScreen: true, variableCount });
 	} catch (err) {
 		console.error("Error reading variable collections:", err);
 	}

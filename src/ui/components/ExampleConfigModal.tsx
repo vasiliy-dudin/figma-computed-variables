@@ -12,11 +12,13 @@ const MODE_OPTIONS: { value: ModeCount; children: string }[] = [
 
 interface ExampleConfigModalProps {
 	open: boolean;
+	/** The editor has text, which the example would replace. */
+	isReplacing: boolean;
 	onClose: () => void;
 	onConfirm: (options: ExampleOptions) => void;
 }
 
-export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigModalProps) {
+export function ExampleConfigModal({ open, isReplacing, onClose, onConfirm }: ExampleConfigModalProps) {
 	const [modeCount, setModeCount] = useState<ModeCount>('1');
 	const [includeDescription, setIncludeDescription] = useState(false);
 	const [includeScope, setIncludeScope] = useState(false);
@@ -42,13 +44,15 @@ export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigMo
 	return (
 		<Modal
 			open={open}
-			title="Example JSON options"
+			title="Load a bigger example"
 			onCloseButtonClick={onClose}
 			onEscapeKeyDown={onClose}
 			onOverlayClick={onClose}
 		>
 			<div class="modal-body">
 				<Stack space="medium">
+					{isReplacing && <p class="modal-note">This replaces everything in the editor. Copy the JSON first if you need it.</p>}
+
 					<div class="section-label">Modes</div>
 					<RadioButtons options={MODE_OPTIONS} value={modeCount} onValueChange={handleModeChange} />
 
@@ -62,7 +66,7 @@ export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigMo
 
 					<div class="modal-actions">
 						<Button secondary onClick={onClose}>Cancel</Button>
-						<Button onClick={handleConfirm}>Load example</Button>
+						<Button onClick={handleConfirm}>{isReplacing ? 'Replace' : 'Load example'}</Button>
 					</div>
 				</Stack>
 			</div>

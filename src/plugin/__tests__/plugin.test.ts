@@ -131,12 +131,25 @@ describe('plugin messages — saving and loading', () => {
 		expect(sentOfType(secondRun.sent, 'LOAD_JSON').map(message => message.saved?.jsonText)).toEqual([jsonText]);
 	});
 
-	it('opens the editor, not the empty state, when the only saved text has an error', async () => {
+	it('opens the editor, not the start screen, when the only saved text has an error', async () => {
 		activateEmptyFileMock();
 		addPluginHost(new Map([[STORAGE_KEY, { jsonText: '{ "semantic": ' }]]));
 		const { sent } = await startPlugin();
 
-		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.hasVariables)).toEqual([true]));
+		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.showStartScreen)).toEqual([false]));
+	});
+
+	it('shows the start screen with the number of variables when nothing is saved', async () => {
+		activateEmptyFileMock();
+		addPluginHost(new Map());
+		const collection = figma.variables.createVariableCollection('base');
+		figma.variables.createVariable('gap', collection, 'FLOAT');
+		figma.variables.createVariable('blue', collection, 'COLOR');
+		const { sent } = await startPlugin();
+
+		await vi.waitFor(() =>
+			expect(sentOfType(sent, 'STARTUP_INFO')).toEqual([{ type: 'STARTUP_INFO', showStartScreen: true, variableCount: 2 }])
+		);
 	});
 
 	it('reports a failed save', async () => {
@@ -149,13 +162,13 @@ describe('plugin messages — saving and loading', () => {
 		expect(sentOfType(sent, 'SAVE_ERROR')).toHaveLength(1);
 	});
 
-	it('reports a stored entry that cannot be read, in the editor and not the empty state', async () => {
+	it('reports a stored entry that cannot be read, in the editor and not the start screen', async () => {
 		activateEmptyFileMock();
 		addPluginHost(new Map([[STORAGE_KEY, { unexpected: true }]]));
 		const { sent } = await startPlugin();
 
 		expect(sentOfType(sent, 'LOAD_ERROR')).toHaveLength(1);
 		expect(sentOfType(sent, 'LOAD_JSON')).toHaveLength(0);
-		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.hasVariables)).toEqual([true]));
+		await vi.waitFor(() => expect(sentOfType(sent, 'STARTUP_INFO').map(message => message.showStartScreen)).toEqual([false]));
 	});
 });

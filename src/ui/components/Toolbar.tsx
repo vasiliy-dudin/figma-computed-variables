@@ -7,6 +7,7 @@ import type { ApplyStatus } from '@core/messages';
 interface ToolbarProps {
 	onImport: () => void;
 	onApply: () => void;
+	onLoadExample: () => void;
 	hasErrors: boolean;
 	isEmpty: boolean;
 	applyStatus: ApplyStatus;
@@ -15,6 +16,7 @@ interface ToolbarProps {
 export function Toolbar({
 	onImport,
 	onApply,
+	onLoadExample,
 	hasErrors,
 	isEmpty,
 	applyStatus,
@@ -30,6 +32,7 @@ export function Toolbar({
 		return (
 			<div class="toolbar">
 				<Button onClick={onImport} secondary>Import from Variables</Button>
+				<Button onClick={onLoadExample} secondary>Load an example</Button>
 			</div>
 		);
 	}

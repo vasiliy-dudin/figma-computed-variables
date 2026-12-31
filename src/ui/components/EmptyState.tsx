@@ -1,33 +1,36 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button } from '@create-figma-plugin/ui';
-import { ExampleConfigModal } from './ExampleConfigModal';
-import type { ExampleOptions } from '@core/constants';
+import { pluralize } from '@ui/pluralize';
 
 interface EmptyStateProps {
-	onLoadExample: (options: ExampleOptions) => void;
+	/** How many variables the Figma file already has. */
+	variableCount: number;
+	onImport: () => void;
+	onStartWithExample: () => void;
 	onStartFromScratch: () => void;
 }
 
-export function EmptyState({ onLoadExample, onStartFromScratch }: EmptyStateProps) {
-	const [isModalOpen, setIsModalOpen] = useState(false);
+/** First screen of a file without saved JSON: one suggested way to start, and an empty editor beside it. */
+export function EmptyState({ variableCount, onImport, onStartWithExample, onStartFromScratch }: EmptyStateProps) {
+	const [isImporting, setIsImporting] = useState(false);
+
+	function handleImport(): void {
+		setIsImporting(true);
+		onImport();
+	}
 
 	return (
 		<div class="empty-state">
-			<p class="empty-state-heading">How would you like to start?</p>
+			<h1 class="empty-state-heading">
+				{variableCount > 0 ? `This file has ${pluralize(variableCount, 'variable')}` : 'This file has no variables yet'}
+			</h1>
 			<div class="empty-state-actions">
-				<Button onClick={() => setIsModalOpen(true)} secondary>
-					Load example JSON
-				</Button>
-				<Button onClick={onStartFromScratch}>
-					Start from scratch
-				</Button>
+				{variableCount > 0
+					? <Button onClick={handleImport} loading={isImporting}>Import variables</Button>
+					: <Button onClick={onStartWithExample}>Start with an example</Button>}
+				<Button onClick={onStartFromScratch} secondary>Start from scratch</Button>
 			</div>
-			<ExampleConfigModal
-				open={isModalOpen}
-				onClose={() => setIsModalOpen(false)}
-				onConfirm={(options) => { setIsModalOpen(false); onLoadExample(options); }}
-			/>
 		</div>
 	);
 }

@@ -8,7 +8,7 @@ interface DocLink {
 }
 
 const DOC_LINKS: DocLink[] = [
-	{ label: 'Expressions', url: 'https://vasiliy-dudin.github.io/figma-computed-variables/#expressions' },
+	{ label: 'How to write formulas', url: 'https://vasiliy-dudin.github.io/figma-computed-variables/#expressions' },
 	{ label: 'Examples', url: 'https://vasiliy-dudin.github.io/figma-computed-variables/#examples' },
 	{ label: 'About the plugin', url: 'https://github.com/vasiliy-dudin/figma-computed-variables' },
 ];
@@ -16,9 +16,10 @@ const DOC_LINKS: DocLink[] = [
 interface DocsDropdownProps {
 	isOpen: boolean;
 	onClose: () => void;
+	onLoadExample: () => void;
 }
 
-export function DocsDropdown({ isOpen, onClose }: DocsDropdownProps) {
+export function DocsDropdown({ isOpen, onClose, onLoadExample }: DocsDropdownProps) {
 	const dropdownRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -49,6 +50,9 @@ export function DocsDropdown({ isOpen, onClose }: DocsDropdownProps) {
 					{link.label}
 				</a>
 			))}
+			<button type="button" class={`${menuStyles.optionValue} docs-menu-link`} onClick={onLoadExample}>
+				Load a bigger example…
+			</button>
 		</div>
 	);
 }

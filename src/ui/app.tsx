@@ -11,6 +11,7 @@ import type { ApplyNoticeContent } from "@ui/applyNotice";
 import { Footer } from "@ui/components/Footer";
 import { Header } from "@ui/components/Header";
 import { EmptyState } from "@ui/components/EmptyState";
+import { StarterHint } from "@ui/components/StarterHint";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
 import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
@@ -21,6 +22,7 @@ import { useToast } from "@ui/useToast";
 import { validateText } from "@ui/validateText";
 import { generateExampleJSON } from "@core/constants";
 import type { ExampleOptions } from "@core/constants";
+import { STARTER_EXAMPLE } from "@core/starterExample";
 import { countTokens } from "@core/tokenUtils";
 import type { TokenJSON, ValidationError } from "@core/types";
 import { sendToPlugin, onPluginMessage } from "@ui/messaging";
@@ -39,7 +41,9 @@ function App() {
 	const [applyNotice, setApplyNotice] = useState<ApplyNoticeContent | null>(null);
 	const [tokenCount, setTokenCount] = useState(0);
 	const [collectionCount, setCollectionCount] = useState(0);
-	const [showEmptyState, setShowEmptyState] = useState(false);
+	// Set while the start screen is offered.
+	const [startVariableCount, setStartVariableCount] = useState<number | null>(null);
+	const [isStarterHintOpen, setIsStarterHintOpen] = useState(false);
 	const [toast, showToast] = useToast();
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
 	const [storageError, setStorageError] = useState<string | null>(null);
@@ -57,7 +61,6 @@ function App() {
 						autosave.textLoaded(msg.saved.jsonText);
 						setJsonText(msg.saved.jsonText);
 						if (msg.saved.json) updateStats(msg.saved.json);
-						setShowEmptyState(false);
 					}
 					break;
 
@@ -67,6 +70,7 @@ function App() {
 
 				case 'IMPORT_SUCCESS':
 					setJsonText(msg.jsonText);
+					setIsStarterHintOpen(false);
 					updateStats(msg.json);
 					setActionErrors([]);
 					setApplyNotice(importNoticeFor(msg.skippedVariables));
@@ -74,10 +78,13 @@ function App() {
 					break;
 
 				case 'IMPORT_ERROR':
+					// The editor view is where errors are shown.
+					setStartVariableCount(null);
 					setActionErrors([{ collection: 'figma', token: '', errorType: 'schema', message: msg.error }]);
 					break;
 
 				case 'APPLY_SUCCESS':
+					setIsStarterHintOpen(false);
 					setActionErrors([]);
 					setApplyNotice(applyNoticeFor(msg.preservedComposedColors, msg.rejectedComposedColors));
 					showToast(APPLIED_MESSAGE);
@@ -94,9 +101,7 @@ function App() {
 					break;
 
 				case 'STARTUP_INFO':
-					if (!msg.hasVariables) {
-						setShowEmptyState(true);
-					}
+					if (msg.showStartScreen) setStartVariableCount(msg.variableCount);
 					break;
 
 				case 'APPLY_STATUS':
@@ -114,6 +119,12 @@ function App() {
 		if (json) updateStats(json);
 	}, [jsonText]);
 
+	// Any text means the user has started, even before the start screen was offered. Clearing the
+	// editor later must not bring that screen back.
+	useEffect(() => {
+		if (!isEditorEmpty) setStartVariableCount(null);
+	}, [isEditorEmpty, startVariableCount]);
+
 	function updateStats(json: TokenJSON) {
 		setTokenCount(countTokens(json));
 		setCollectionCount(Object.keys(json).length);
@@ -125,12 +136,12 @@ function App() {
 
 	function handleLoadExample(options: ExampleOptions): void {
 		setJsonText(JSON.stringify(generateExampleJSON(options), null, 2));
-		setShowEmptyState(false);
+		setIsStarterHintOpen(false);
 	}
 
-	function handleStartFromScratch(): void {
-		setJsonText("");
-		setShowEmptyState(false);
+	function handleStartWithExample(): void {
+		setJsonText(JSON.stringify(STARTER_EXAMPLE, null, 2));
+		setIsStarterHintOpen(true);
 	}
 
 	function handleImport(): void {
@@ -152,13 +163,14 @@ function App() {
 		sendToPlugin({ type: 'SAVE_JSON', jsonText: text });
 	}
 
-	if (showEmptyState) {
+	if (startVariableCount !== null && isEditorEmpty) {
 		return (
 			<div class="layout-column">
-				<Header />
 				<EmptyState
-					onLoadExample={handleLoadExample}
-					onStartFromScratch={handleStartFromScratch}
+					variableCount={startVariableCount}
+					onImport={handleImport}
+					onStartWithExample={handleStartWithExample}
+					onStartFromScratch={() => setStartVariableCount(null)}
 				/>
 				<ResizeHandle />
 			</div>
@@ -167,7 +179,11 @@ function App() {
 
 	return (
 		<div class="layout-column">
-			<Header onFind={isEditorEmpty ? undefined : () => withEditor(openSearchPanel)} />
+			<Header
+				onFind={isEditorEmpty ? undefined : () => withEditor(openSearchPanel)}
+				isEditorEmpty={isEditorEmpty}
+				onLoadExample={handleLoadExample}
+			/>
 
 			<div class="layout-fill">
 				<JsonEditor value={jsonText} onChange={setJsonText} errors={errors} viewRef={editorViewRef} />
@@ -187,9 +203,12 @@ function App() {
 
 			{applyNotice && <ApplyNotice notice={applyNotice} onDismiss={() => setApplyNotice(null)} />}
 
+			{isStarterHintOpen && !isEditorEmpty && <StarterHint onClose={() => setIsStarterHintOpen(false)} />}
+
 			<Toolbar
 				onImport={handleImport}
 				onApply={handleApply}
+				onLoadExample={handleStartWithExample}
 				hasErrors={validationErrors.length > 0}
 				isEmpty={isEditorEmpty}
 				applyStatus={applyStatus}

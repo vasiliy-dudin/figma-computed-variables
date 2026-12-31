@@ -42,6 +42,7 @@ const layout = {
 	'.cm-gutters': { backgroundColor: COLOR.background, color: COLOR.gutter, border: 'none' },
 	'.cm-activeLine, .cm-activeLineGutter': { backgroundColor: COLOR.activeLine },
 	'.cm-activeLineGutter': { color: COLOR.text },
+	'.cm-placeholder': { color: COLOR.muted },
 	'.cm-foldPlaceholder': { backgroundColor: COLOR.surface, border: 'none', color: COLOR.muted },
 	'&.cm-focused .cm-matchingBracket, .cm-selectionMatch': { backgroundColor: COLOR.occurrence },
 	'&.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent', color: COLOR.error },

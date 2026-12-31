@@ -4,18 +4,27 @@
 	align-items: center;
 	justify-content: center;
 	height: 100%;
-	gap: var(--space-12);
-	padding: var(--space-32);
+	gap: var(--space-24);
+	padding: var(--space-16);
 	text-align: center;
 }
 
 .empty-state-heading {
 	margin: 0;
+	font-size: 20px;
 	font-weight: var(--font-weight-bold);
+	line-height: 28px;
 }
 
 .empty-state-actions {
 	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
 	gap: var(--space-8);
-	margin-top: var(--space-8);
+}
+
+/* Two classes, to win over the padding in the package's own button styles. */
+.empty-state .empty-state-actions button {
+	min-height: 40px;
+	padding: 0 var(--space-16);
 }
