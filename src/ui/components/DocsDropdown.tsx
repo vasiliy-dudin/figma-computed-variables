@@ -1,5 +1,6 @@
 import { h } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import menuStyles from '@create-figma-plugin/ui/css/menu.module.css';
 
 interface DocLink {
@@ -15,30 +16,40 @@ const DOC_LINKS: DocLink[] = [
 
 interface DocsDropdownProps {
 	isOpen: boolean;
+	/** Holds the Help button and this menu. Clicks inside it do not close the menu: the button does that itself. */
+	anchorRef: RefObject<HTMLElement | null>;
 	onClose: () => void;
 	onLoadExample: () => void;
 }
 
-export function DocsDropdown({ isOpen, onClose, onLoadExample }: DocsDropdownProps) {
-	const dropdownRef = useRef<HTMLDivElement>(null);
-
+export function DocsDropdown({ isOpen, anchorRef, onClose, onLoadExample }: DocsDropdownProps) {
 	useEffect(() => {
 		if (!isOpen) return;
 
 		const handleClickOutside = (e: MouseEvent) => {
-			if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+			if (anchorRef.current && !anchorRef.current.contains(e.target as Node)) {
 				onClose();
 			}
 		};
+		const handleEscape = (e: KeyboardEvent) => {
+			if (e.key !== 'Escape') return;
+			onClose();
+			// The focused link disappears with the menu, and the keyboard would lose its place.
+			if (anchorRef.current?.contains(document.activeElement)) anchorRef.current.querySelector('button')?.focus();
+		};
 
 		document.addEventListener('mousedown', handleClickOutside);
-		return () => document.removeEventListener('mousedown', handleClickOutside);
+		document.addEventListener('keydown', handleEscape);
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+			document.removeEventListener('keydown', handleEscape);
+		};
 	}, [isOpen, onClose]);
 
 	if (!isOpen) return null;
 
 	return (
-		<div ref={dropdownRef} class={`${menuStyles.menu} docs-menu`}>
+		<div class={`${menuStyles.menu} docs-menu`}>
 			{DOC_LINKS.map((link) => (
 				<a
 					key={link.url}

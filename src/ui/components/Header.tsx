@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { Button, IconButton, IconChevronDown16, IconClose16 } from '@create-figma-plugin/ui';
 import type { ExampleOptions } from '@core/constants';
 import { DocsDropdown } from './DocsDropdown';
@@ -16,6 +16,7 @@ interface HeaderProps {
 
 /** Row above the editor: search for the text below it, and help, away from the resize corner. */
 export function Header({ onToggleSearch, isSearchOpen, isEditorEmpty, onLoadExample }: HeaderProps) {
+	const helpRef = useRef<HTMLDivElement>(null);
 	const [isHelpOpen, setIsHelpOpen] = useState(false);
 	const [isExampleOpen, setIsExampleOpen] = useState(false);
 	// Clearing the text while the panel is open must leave a way to close it.
@@ -42,14 +43,19 @@ export function Header({ onToggleSearch, isSearchOpen, isEditorEmpty, onLoadExam
 				</IconButton>
 			)}
 			<div class="header-help">
-				<div class="position-relative">
-					<Button onClick={() => setIsHelpOpen(true)} secondary>
+				<div ref={helpRef} class="position-relative">
+					<Button aria-expanded={isHelpOpen} onClick={() => setIsHelpOpen(!isHelpOpen)} secondary>
 						<span class="header-button-label">
 							Help
 							<IconChevronDown16 />
 						</span>
 					</Button>
-					<DocsDropdown isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} onLoadExample={handleOpenExample} />
+					<DocsDropdown
+						isOpen={isHelpOpen}
+						anchorRef={helpRef}
+						onClose={() => setIsHelpOpen(false)}
+						onLoadExample={handleOpenExample}
+					/>
 				</div>
 				<a class="header-link" href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
 					Report an issue
