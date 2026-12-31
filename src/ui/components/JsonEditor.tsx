@@ -11,6 +11,7 @@ import { editorTheme } from '@ui/editor/editorTheme';
 import { indentGuides } from '@ui/editor/indentGuides';
 import { jsonHighlight } from '@ui/editor/jsonHighlight';
 import { markProblems } from '@ui/editor/problemMarks';
+import { redoKeys } from '@ui/editor/redoKeys';
 import { referenceCompletion } from '@ui/editor/referenceCompletion';
 import { searchPanel } from '@ui/editor/searchPanel';
 import { stableWidth } from '@ui/editor/stableWidth';
@@ -44,6 +45,7 @@ export function JsonEditor({ value, onChange, errors, onRename, onSearchOpenChan
 			doc: value,
 			extensions: [
 				basicSetup,
+				redoKeys,
 				placeholder(PLACEHOLDER),
 				json(),
 				editorTheme,

@@ -64,6 +64,7 @@ src/
 │   │   ├── valueGutter.ts    # Column on the right with computed values
 │   │   ├── valueLabel.ts     # Text and colour square of one computed value
 │   │   ├── referenceCompletion.ts # Token suggestions after "{"
+│   │   ├── redoKeys.ts       # Ctrl+Y and Ctrl+Shift+Z on every system
 │   │   └── cursorVisibility.ts # Keeps the typed line in view when the editor shrinks
 │   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
