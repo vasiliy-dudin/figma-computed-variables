@@ -21,15 +21,16 @@ class ValueMarker extends GutterMarker {
 		const dom = document.createElement('span');
 		dom.className = isMissing ? 'cm-value cm-value-missing' : 'cm-value';
 		dom.title = text;
-		if (color) dom.append(createSwatch(color));
-		if (text) {
-			const textDom = document.createElement('span');
-			textDom.className = color ? 'cm-value-text cm-value-color-text' : 'cm-value-text';
-			textDom.textContent = text;
-			dom.append(textDom);
-		}
+		dom.append(color ? createSwatch(color) : createText(text));
 		return dom;
 	}
+}
+
+function createText(text: string): HTMLElement {
+	const dom = document.createElement('span');
+	dom.className = 'cm-value-text';
+	dom.textContent = text;
+	return dom;
 }
 
 function buildMarkers(state: EditorState): RangeSet<GutterMarker> {

@@ -7,6 +7,7 @@ const PERCENT_SCALE = 100;
 
 export interface ValueLabel {
 	text: string;
+	/** Shown as a square in place of the text. */
 	color?: RGBA;
 	isMissing?: boolean;
 }
@@ -18,9 +19,8 @@ export function labelFor({ written, result }: ComputedValue): ValueLabel | null 
 
 	const { value } = result;
 	const text = formatValue(value);
-	const isWritten = text.toLowerCase() === String(written).trim().toLowerCase();
-	if (typeof value === 'object') return { text: isWritten ? '' : text, color: value };
-	return isWritten ? null : { text };
+	if (typeof value === 'object') return { text, color: value };
+	return text === String(written).trim() ? null : { text };
 }
 
 function formatValue(value: string | number | RGBA): string {

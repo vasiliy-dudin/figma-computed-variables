@@ -24,6 +24,9 @@ const COLOR = {
 	onCurrentMatch: '#1e1e1e',
 } as const;
 
+/** The longest value text and the padding around it. */
+const VALUE_COLUMN_MAX_WIDTH = '160px';
+
 const SELECTION = '.cm-selectionLayer .cm-selectionBackground';
 
 const layout = {
@@ -69,8 +72,22 @@ const tokens = {
 };
 
 const values = {
-	'.cm-value-gutter .cm-gutterElement': { padding: '0 12px 0 8px' },
-	'.cm-value': { display: 'flex', minHeight: '1lh', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', color: COLOR.muted },
+	// See-through, so that the column hides the text only right under a value.
+	'.cm-gutters.cm-gutters-after': { backgroundColor: 'transparent', pointerEvents: 'none' },
+	'.cm-value-gutter .cm-gutterElement': { display: 'flex', justifyContent: 'flex-end' },
+	'.cm-value-gutter .cm-activeLineGutter': { backgroundColor: 'transparent' },
+	// Carries the highlight on under the column, which has none of its own.
+	'.cm-activeLine': { boxShadow: `${VALUE_COLUMN_MAX_WIDTH} 0 0 ${COLOR.activeLine}` },
+	'.cm-value': {
+		display: 'flex',
+		minHeight: '1lh',
+		alignItems: 'center',
+		padding: '0 12px 0 8px',
+		backgroundColor: COLOR.background,
+		color: COLOR.muted,
+		pointerEvents: 'auto',
+	},
+	'.cm-activeLineGutter .cm-value': { backgroundImage: `linear-gradient(${COLOR.activeLine}, ${COLOR.activeLine})` },
 	'.cm-value-missing': { color: COLOR.error },
 	'.cm-value-text': { maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 	'.cm-swatch': {
@@ -83,8 +100,6 @@ const values = {
 		background:
 			'linear-gradient(var(--swatch-color), var(--swatch-color)), repeating-conic-gradient(#cfcfcf 0 25%, #ffffff 0 50%) 0 0 / 6px 6px',
 	},
-	// A narrow window keeps the room for the text: the square is enough there.
-	'@media (max-width: 480px)': { '.cm-value-color-text': { display: 'none' } },
 };
 
 const tooltips = {

@@ -17,11 +17,11 @@ describe('labelFor', () => {
 		expect(label(8, { kind: 'value', value: 8 })).toBeNull();
 	});
 
-	it('shows only the square beside a hex colour', () => {
-		expect(label('#0000ff', { kind: 'value', value: BLUE })).toEqual({ text: '', color: BLUE });
+	it('gives a colour a square and its hex code for the tooltip', () => {
+		expect(label('{blue}', { kind: 'value', value: BLUE })).toEqual({ text: '#0000FF', color: BLUE });
 	});
 
-	it('shows the opacity of a translucent colour', () => {
+	it('adds the opacity to the tooltip of a translucent colour', () => {
 		const faded = { ...BLUE, a: 0.18 };
 		expect(label('alpha({blue}, 18%)', { kind: 'value', value: faded })).toEqual({ text: '#0000FF 18%', color: faded });
 	});
