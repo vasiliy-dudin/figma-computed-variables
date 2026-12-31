@@ -1,0 +1,117 @@
+.sidebar {
+	position: sticky;
+	top: var(--page-gap);
+	z-index: 1;
+	max-height: calc(100vh - 2 * var(--page-gap));
+	overflow-y: auto;
+	scrollbar-width: thin;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 20px 16px 16px;
+	border-radius: 32px;
+	background: var(--paper);
+}
+.sidebar-logo {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 0 4px;
+	line-height: 1.25;
+}
+.sidebar-logo img {
+	flex: none;
+	border-radius: 18px;
+}
+.sidebar-title {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.sidebar-subtitle {
+	font-size: 16px;
+	color: var(--ink-muted);
+}
+.sidebar-nav,
+.sidebar-links {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.sidebar-links {
+	padding-top: 16px;
+	border-top: 1px solid var(--line);
+}
+.nav-link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 11px 18px;
+	border-radius: var(--radius-pill);
+	color: var(--ink);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.2s var(--ease);
+}
+.nav-link:hover {
+	background: #f0f8df;
+}
+.nav-link:focus-visible {
+	outline-offset: -3px;
+}
+.nav-link[aria-current] {
+	background: var(--lime);
+	font-weight: 600;
+}
+.nav-link svg {
+	flex: none;
+}
+
+/* ── Mobile — the sidebar becomes a floating top bar ───────── */
+
+@media (max-width: 860px) {
+	.sidebar {
+		top: 12px;
+		flex-direction: row;
+		align-items: center;
+		gap: 8px;
+		padding: 8px;
+		border-radius: 28px;
+		box-shadow: 0 12px 32px -16px rgba(48, 70, 0, 0.5);
+		overflow: hidden;
+	}
+	.sidebar-logo {
+		flex: none;
+		padding: 0;
+	}
+	.sidebar-logo img {
+		width: 48px;
+		height: 48px;
+	}
+	.sidebar-logo div {
+		display: none;
+	}
+	.sidebar-nav {
+		flex: 1;
+		min-width: 0;
+		flex-direction: row;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.sidebar-links {
+		flex: none;
+		flex-direction: row;
+		gap: 0;
+		padding: 0;
+		border: 0;
+	}
+	.sidebar-links .nav-link {
+		padding: 10px;
+	}
+	.sidebar-links span {
+		position: absolute;
+		clip-path: inset(50%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+}

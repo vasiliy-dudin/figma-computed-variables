@@ -1,0 +1,185 @@
+/* ── Heading with the switches ─────────────────────────────── */
+
+.examples-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 28px;
+}
+.examples-header h2 {
+	margin-right: 12px;
+}
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	cursor: pointer;
+}
+.toggle input {
+	appearance: none;
+	flex: none;
+	position: relative;
+	width: 46px;
+	height: 28px;
+	margin: 0;
+	border-radius: var(--radius-pill);
+	background: #7f8671;
+	cursor: pointer;
+	transition: background-color 0.2s var(--ease);
+}
+.toggle input::after {
+	content: "";
+	position: absolute;
+	inset: 4px auto 4px 4px;
+	width: 20px;
+	border-radius: var(--radius-pill);
+	background: #ffffff;
+	transition: translate 0.2s var(--ease);
+}
+.toggle input:checked { background: var(--violet); }
+.toggle input:checked::after { translate: 18px; }
+
+/* ── JSON and variables side by side ───────────────────────── */
+
+.examples {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+}
+.example-json,
+.example-variables {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	border-radius: var(--radius-block);
+}
+.example-json {
+	flex: 1 1 360px;
+	padding: 16px 12px 24px;
+	background: var(--code-ground);
+}
+.example-variables {
+	flex: 1.45 1 512px;
+	padding: 16px 16px 20px;
+	border: 1px solid #dce2cd;
+}
+.example-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	padding: 0 8px;
+}
+.example-json .example-bar {
+	padding: 0 4px 0 14px;
+	color: #ffffff;
+}
+.copy-button {
+	height: 44px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: #3a3b37;
+	color: #ffffff;
+	font: 600 16px var(--font-text);
+	cursor: pointer;
+	transition: background-color 0.2s var(--ease);
+}
+.copy-button:hover {
+	background: var(--violet);
+}
+.copy-button:focus-visible,
+.example-code:focus-visible {
+	outline-color: var(--lime);
+}
+/* Its own size does not count, so the code is as tall as the variables next to it. */
+.example-code {
+	flex: 1 1 auto;
+	min-height: 560px;
+	contain: size;
+	overflow-y: auto;
+	padding: 0 14px;
+	font: 400 15px/26px var(--font-code);
+	color: var(--code-text);
+	scrollbar-width: thin;
+	scrollbar-color: #7d8371 transparent;
+}
+.code-line {
+	display: block;
+	padding-left: calc(var(--indent) + 2ch);
+	text-indent: calc(-1 * var(--indent) - 2ch);
+	white-space: pre-wrap;
+}
+
+/* ── Variables table ───────────────────────────────────────── */
+
+.vars-group {
+	overflow-x: auto;
+	padding-bottom: 12px;
+}
+.vars-group h4 {
+	padding: 0 8px 2px;
+	font-size: 18px;
+	color: var(--violet);
+}
+.vars-table {
+	min-width: 360px;
+	table-layout: fixed;
+}
+.vars-table-modes {
+	min-width: 500px;
+}
+.vars-table th,
+.vars-table td {
+	padding: 9px 8px;
+	font: 400 15px/24px var(--font-code);
+	overflow-wrap: anywhere;
+}
+.vars-table thead th {
+	font: 600 15px/24px var(--font-text);
+}
+.vars-table th:first-child {
+	width: 33%;
+}
+.vars-table .swatch {
+	width: 16px;
+	height: 16px;
+	margin-right: 6px;
+	border: 1px solid rgba(30, 31, 27, 0.18);
+	border-radius: 5px;
+	vertical-align: -2px;
+}
+/* A reference to another variable, framed the way Figma shows it. */
+.vars-alias {
+	display: inline-block;
+	margin-left: -6px;
+	padding: 0 7px 0 5px;
+	border: 1px solid #b9c0a8;
+	border-radius: 9px;
+	background: #ffffff;
+	white-space: nowrap;
+}
+.example-variables > p {
+	padding: 0 8px;
+	text-wrap: balance;
+}
+
+@media (max-width: 860px) {
+	/* One value column leaves the names enough room to stay on one line. */
+	.vars-table:not(.vars-table-modes) {
+		min-width: 0;
+	}
+	.vars-table:not(.vars-table-modes) th:first-child {
+		width: 54%;
+	}
+}
+@media (max-width: 560px) {
+	#examples {
+		padding-inline: 16px;
+	}
+	.example-variables {
+		padding-inline: 8px;
+	}
+}

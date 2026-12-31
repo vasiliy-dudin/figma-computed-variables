@@ -1,0 +1,33 @@
+/* The page stands on a diagonal gradient with blurred shapes over it.
+   The grain lies in patches: there is none under the text of the first section. */
+
+.backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	background: linear-gradient(168deg, #f8fdc4 0, #f1fcb0 560px, #d3f96f 25%, #f2fba2 45%, #c6f65c 69%, #f4fba8 91%);
+}
+.blob,
+.grain {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	width: var(--w);
+	height: var(--h);
+}
+.blob {
+	rotate: var(--turn);
+	border-radius: 50%;
+	filter: blur(var(--blur));
+}
+.blob-lime { background: #b2f748; }
+.blob-green { background: #a0ed3c; border-radius: 46% 54% 40% 60%; }
+.blob-yellow { background: #fff16b; }
+.grain {
+	background: url("grain.png") 0 0 / 200px;
+	opacity: var(--strength);
+	-webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent);
+	mask-image: radial-gradient(closest-side, #000 25%, transparent);
+}

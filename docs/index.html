@@ -4,34 +4,65 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Computed Variables — Figma Plugin</title>
-	<meta name="description" content="A Figma plugin for design systems that need expression-based tokens: math, color modifiers, and alias references evaluated and written to Figma Variables.">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<meta name="description" content="A Figma plugin for design tokens with formulas: math, color modifiers, and alias references evaluated and written to Figma Variables.">
+	<link rel="icon" href="logo.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 	<link rel="stylesheet" href="style.css">
+	<link rel="stylesheet" href="backdrop.css">
+	<link rel="stylesheet" href="sidebar.css">
+	<link rel="stylesheet" href="content.css">
+	<link rel="stylesheet" href="examples.css">
 </head>
 <body>
 
+	<div class="backdrop" aria-hidden="true">
+		<div class="blob blob-lime" style="--x:58%; --y:-190px; --w:62%; --h:420px; --turn:-18deg; --blur:60px"></div>
+		<div class="blob blob-green" style="--x:74%; --y:210px; --w:40%; --h:520px; --turn:32deg; --blur:70px"></div>
+		<div class="blob blob-yellow" style="--x:52%; --y:470px; --w:44%; --h:210px; --turn:-14deg; --blur:44px"></div>
+		<div class="blob blob-yellow" style="--x:-14%; --y:-120px; --w:34%; --h:460px; --turn:24deg; --blur:60px"></div>
+		<div class="blob blob-lime" style="--x:-12%; --y:520px; --w:40%; --h:300px; --turn:-26deg; --blur:50px"></div>
+		<div class="blob blob-yellow" style="--x:-8%; --y:900px; --w:26%; --h:520px; --turn:14deg; --blur:60px"></div>
+		<div class="blob blob-green" style="--x:6%; --y:1280px; --w:22%; --h:480px; --turn:-30deg; --blur:46px"></div>
+		<div class="blob blob-lime" style="--x:-10%; --y:1830px; --w:30%; --h:560px; --turn:20deg; --blur:64px"></div>
+		<div class="blob blob-yellow" style="--x:4%; --y:2330px; --w:20%; --h:420px; --turn:-18deg; --blur:44px"></div>
+		<div class="blob blob-green" style="--x:-9%; --y:2700px; --w:28%; --h:620px; --turn:28deg; --blur:60px"></div>
+		<div class="blob blob-yellow" style="--x:5%; --y:3300px; --w:20%; --h:460px; --turn:-22deg; --blur:50px"></div>
+		<div class="blob blob-lime" style="--x:-10%; --y:3700px; --w:30%; --h:520px; --turn:16deg; --blur:60px"></div>
+		<div class="blob blob-green" style="--x:3%; --y:4260px; --w:20%; --h:480px; --turn:-28deg; --blur:46px"></div>
+		<div class="blob blob-yellow" style="--x:-8%; --y:4700px; --w:30%; --h:560px; --turn:22deg; --blur:60px"></div>
+		<div class="blob blob-yellow" style="--x:82%; --y:1500px; --w:30%; --h:900px; --turn:10deg; --blur:60px"></div>
+		<div class="blob blob-lime" style="--x:84%; --y:3000px; --w:28%; --h:1100px; --turn:-8deg; --blur:60px"></div>
+		<div class="grain" style="--x:56%; --y:-260px; --w:64%; --h:900px; --strength:0.9"></div>
+		<div class="grain" style="--x:-20%; --y:480px; --w:46%; --h:760px; --strength:0.8"></div>
+		<div class="grain" style="--x:-6%; --y:1200px; --w:30%; --h:760px; --strength:0.95"></div>
+		<div class="grain" style="--x:-16%; --y:2060px; --w:42%; --h:900px; --strength:0.75"></div>
+		<div class="grain" style="--x:-8%; --y:2900px; --w:32%; --h:1000px; --strength:0.95"></div>
+		<div class="grain" style="--x:-14%; --y:4000px; --w:40%; --h:1100px; --strength:0.85"></div>
+		<div class="grain" style="--x:78%; --y:1500px; --w:40%; --h:3400px; --strength:0.8"></div>
+	</div>
+
 	<div class="layout">
-	<aside class="sidebar d-flex flex-column">
-		<div class="sidebar-logo-area d-flex align-items-center px-3 py-3 border-bottom flex-shrink-0">
-			<img class="logo" src="logo.svg" alt="" width="28" height="28">
-			<div class="d-flex flex-column lh-sm">
-				<span class="sidebar-logo fw-bold">Computed Variables</span>
-				<span class="small">Figma Plugin</span>
+	<aside class="sidebar">
+		<div class="sidebar-logo">
+			<img src="logo.svg" alt="" width="60" height="60">
+			<div>
+				<div class="sidebar-title">Computed Variables</div>
+				<div class="sidebar-subtitle">Figma Plugin</div>
 			</div>
 		</div>
-		<nav class="sidebar-nav d-flex flex-column py-3 px-2" aria-label="Documentation">
-			<a href="#overview"     class="nav-link" onclick="plausible('Nav link', { props: { section: 'Overview' } })">Overview</a>
-			<a href="#the-problem"  class="nav-link" onclick="plausible('Nav link', { props: { section: 'What it does' } })">What it does</a>
+		<nav class="sidebar-nav" aria-label="Documentation">
+			<a href="#overview" class="nav-link" onclick="plausible('Nav link', { props: { section: 'Overview' } })">Overview</a>
+			<a href="#the-problem" class="nav-link" onclick="plausible('Nav link', { props: { section: 'What it does' } })">What it does</a>
 			<a href="#how-it-works" class="nav-link" onclick="plausible('Nav link', { props: { section: 'How it works' } })">How it works</a>
-			<a href="#expressions"  class="nav-link" onclick="plausible('Nav link', { props: { section: 'Expressions' } })">Expressions</a>
-			<a href="#excluding"    class="nav-link" onclick="plausible('Nav link', { props: { section: 'Excluding tokens' } })">Excluding tokens</a>
-			<a href="#examples"     class="nav-link" onclick="plausible('Nav link', { props: { section: 'Examples' } })">Examples</a>
+			<a href="#expressions" class="nav-link" onclick="plausible('Nav link', { props: { section: 'Expressions' } })">Formulas</a>
+			<a href="#excluding" class="nav-link" onclick="plausible('Nav link', { props: { section: 'Excluding tokens' } })">Excluding tokens</a>
+			<a href="#examples" class="nav-link" onclick="plausible('Nav link', { props: { section: 'Examples' } })">Examples</a>
 		</nav>
-
-		<div class="sidebar-footer mt-auto d-flex flex-column gap-1 p-3 border-top flex-shrink-0">
-			<a href="https://www.figma.com/community/plugin/1620466456228016831/computed-variables" target="_blank" rel="noopener" class="sidebar-ext-link nav-link d-inline-flex align-items-center gap-2 px-2 py-1 small" onclick="plausible('Install link', { props: { location: 'sidebar' } })">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="24" height="24" aria-hidden="true" class="flex-shrink-0">
+		<div class="sidebar-links">
+			<a href="https://www.figma.com/community/plugin/1620466456228016831/computed-variables" target="_blank" rel="noopener" class="nav-link" onclick="plausible('Install link', { props: { location: 'sidebar' } })">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="24" height="24" aria-hidden="true">
 					<path fill="#0acf83" d="M50 300c27.6 0 50-22.4 50-50v-50H50c-27.6 0-50 22.4-50 50s22.4 50 50 50z"/>
 					<path fill="#a259ff" d="M0 150c0-27.6 22.4-50 50-50h50v100H50c-27.6 0-50-22.4-50-50z"/>
 					<path fill="#f24e1e" d="M0 50C0 22.4 22.4 0 50 0h50v100H50C22.4 100 0 77.6 0 50z"/>
@@ -40,8 +71,8 @@
 				</svg>
 				<span>Install on Figma</span>
 			</a>
-			<a href="https://github.com/vasiliy-dudin/figma-computed-variables" target="_blank" rel="noopener" class="sidebar-ext-link nav-link d-inline-flex align-items-center gap-2 px-2 py-1 small" onclick="plausible('GitHub link', { props: { location: 'sidebar' } })">
-				<svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true" class="flex-shrink-0">
+			<a href="https://github.com/vasiliy-dudin/figma-computed-variables" target="_blank" rel="noopener" class="nav-link" onclick="plausible('GitHub link', { props: { location: 'sidebar' } })">
+				<svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true">
 					<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
 				</svg>
 				<span>GitHub</span>
@@ -49,20 +80,14 @@
 		</div>
 	</aside>
 
-
 	<main class="page-main">
-		<section id="overview" class="bg-body-secondary">
-				<h1 class="mb-3">Computed Variables</h1>
-				<p class="fs-5">
-					A Figma plugin for design systems that need expression-based tokens.
-					Define tokens in JSON with math, color modifiers, and alias references.
-					The plugin evaluates them and writes the results to Figma Variables.
-				</p>
-				<!-- TODO: Replace with <img src="screenshot.png" alt="Computed Variables plugin UI" class="w-100 rounded-3 mb-4"> -->
-				<!-- <div class="screenshot-placeholder rounded-3 border border-2 mb-4 d-flex align-items-center justify-content-center text-secondary small">Plugin screenshot</div> -->
-				<div class="d-flex gap-3 flex-wrap">
-					<a href="https://www.figma.com/community/plugin/1620466456228016831/computed-variables" class="btn btn-dark btn-lg d-inline-flex align-items-center gap-2" onclick="plausible('Install link', { props: { location: 'overview' } })">
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="24" height="24" fill="currentColor" aria-hidden="true" class="flex-shrink-0">
+		<section id="overview" class="hero">
+			<div class="hero-text">
+				<h1>Computed Variables</h1>
+				<p>Write token values as formulas. Change one base value, and the plugin recalculates the rest.</p>
+				<div class="hero-buttons">
+					<a href="https://www.figma.com/community/plugin/1620466456228016831/computed-variables" class="button button-dark" onclick="plausible('Install link', { props: { location: 'overview' } })">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="24" height="24" fill="currentColor" aria-hidden="true">
 							<path d="M50 300c27.6 0 50-22.4 50-50v-50H50c-27.6 0-50 22.4-50 50s22.4 50 50 50z"/>
 							<path d="M0 150c0-27.6 22.4-50 50-50h50v100H50c-27.6 0-50-22.4-50-50z"/>
 							<path d="M0 50C0 22.4 22.4 0 50 0h50v100H50C22.4 100 0 77.6 0 50z"/>
@@ -71,298 +96,254 @@
 						</svg>
 						Install on Figma
 					</a>
-					<a href="https://github.com/vasiliy-dudin/figma-computed-variables" target="_blank" rel="noopener" class="btn btn-secondary btn-lg d-inline-flex align-items-center gap-2" onclick="plausible('GitHub link', { props: { location: 'overview' } })">
-						<svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true" class="flex-shrink-0">
-							<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-						</svg>
-						View on GitHub
-					</a>
+					<a href="https://github.com/vasiliy-dudin/figma-computed-variables" target="_blank" rel="noopener" class="button button-light" onclick="plausible('GitHub link', { props: { location: 'overview' } })">View on GitHub</a>
 				</div>
+			</div>
+			<ul class="hero-formulas">
+				<li><span><span class="j-ref">{spacing.base}</span> * <span class="j-number">2</span></span><strong>16</strong></li>
+				<li><span><span class="j-fn">darken</span>(<wbr><span class="j-ref">{color.primary}</span>, <span class="j-number">30%</span>)</span><span class="hero-color" role="img" aria-label="#0027C3" style="background:#0027C3"></span></li>
+				<li><span><span class="j-fn">hueShift</span>(<wbr><span class="j-ref">{color.primary}</span>, <span class="j-number">30deg</span>)</span><span class="hero-color" role="img" aria-label="#7D47F4" style="background:#7D47F4"></span></li>
+			</ul>
 		</section>
 
-		<section id="the-problem" class="doc-content">
-				<h2>What it does</h2>
-				<div class="row g-3 mt-1">
-					<div class="col-sm-6 col-lg-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<i class="bi bi-palette fs-3 mb-2 d-block" style="color:#8250df"></i>
-								<div class="fw-semibold">Modifies colors with functions</div>
-								<div class="small mt-1">Lighten, darken, shift hue, or change opacity right inside the token value</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-sm-6 col-lg-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<i class="bi bi-calculator fs-3 mb-2 d-block" style="color:#0066ff"></i>
-								<div class="fw-semibold">Evaluates math expressions</div>
-								<div class="small mt-1">Token values can reference other variables and use arithmetic: <code>"{spacing.base} * 2"</code></div>
-							</div>
-						</div>
-					</div>
-					<div class="col-sm-6 col-lg-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<i class="bi bi-type fs-3 mb-2 d-block" style="color:#1a9e6e"></i>
-								<div class="fw-semibold">Concatenates text tokens</div>
-								<div class="small mt-1">Combine a variable reference with a static string: <code>"{font.family}, sans-serif"</code></div>
-							</div>
-						</div>
-					</div>
-					<div class="col-sm-6 col-lg-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<i class="bi bi-circle-half fs-3 mb-2 d-block" style="color:#e06c00"></i>
-								<div class="fw-semibold">Adds OKLCH color support</div>
-								<div class="small mt-1">A perceptually uniform color space, so lightness steps stay consistent across every hue</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-sm-6 col-lg-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<i class="bi bi-arrow-down-up fs-3 mb-2 d-block" style="color:#0099aa"></i>
-								<div class="fw-semibold">Imports existing Variables</div>
-								<div class="small mt-1">Reads existing Figma Variables and converts them to JSON, keeping all aliases</div>
-							</div>
-						</div>
-					</div>
-				</div>
+		<section id="the-problem" class="panel">
+			<h2>What it does</h2>
+			<ul class="features">
+				<li>
+					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M5.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M16 8c0 3.15-1.866 2.585-3.567 2.07C11.42 9.763 10.465 9.473 10 10c-.603.683-.475 1.819-.351 2.92C9.826 14.495 9.996 16 8 16a8 8 0 1 1 8-8m-8 7c.611 0 .654-.171.655-.176.078-.146.124-.464.07-1.119-.014-.168-.037-.37-.061-.591-.052-.464-.112-1.005-.118-1.462-.01-.707.083-1.61.704-2.314.369-.417.845-.578 1.272-.618.404-.038.812.026 1.16.104.343.077.702.186 1.025.284l.028.008c.346.105.658.199.953.266.653.148.904.083.991.024C14.717 9.38 15 9.161 15 8a7 7 0 1 0-7 7"/></svg>
+					<h3>Modifies colors with functions</h3>
+					<p>Lighten, darken, shift hue, or change opacity right inside the token value</p>
+				</li>
+				<li>
+					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/></svg>
+					<h3>Evaluates math formulas</h3>
+					<p>Token values can reference other variables and use arithmetic: <code class="nowrap">"{spacing.base} * 2"</code></p>
+				</li>
+				<li>
+					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="m2.244 13.081.943-2.803H6.66l.944 2.803H8.86L5.54 3.75H4.322L1 13.081zm2.7-7.923L6.34 9.314H3.51l1.4-4.156zm9.146 7.027h.035v.896h1.128V8.125c0-1.51-1.114-2.345-2.646-2.345-1.736 0-2.59.916-2.666 2.174h1.108c.068-.718.595-1.19 1.517-1.19.971 0 1.518.52 1.518 1.464v.731H12.19c-1.647.007-2.522.8-2.522 2.058 0 1.319.957 2.18 2.345 2.18 1.06 0 1.716-.43 2.078-1.011zm-1.763.035c-.752 0-1.456-.397-1.456-1.244 0-.65.424-1.115 1.408-1.115h1.805v.834c0 .896-.752 1.525-1.757 1.525"/></svg>
+					<h3>Concatenates text tokens</h3>
+					<p>Combine a variable reference with a static string: <code class="nowrap">"{font.family}, sans-serif"</code></p>
+				</li>
+				<li>
+					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16"/></svg>
+					<h3>Adds OKLCH color support</h3>
+					<p>A perceptually uniform color space, so lightness steps stay consistent across every hue</p>
+				</li>
+				<li>
+					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5"/></svg>
+					<h3>Imports existing Variables</h3>
+					<p>Reads existing Figma Variables and converts them to JSON, keeping all aliases</p>
+				</li>
+			</ul>
 		</section>
 
-		<section id="how-it-works" class="doc-content">
-				<h2>How it works</h2>
-				<div class="row g-3 mb-4">
-					<div class="col-md-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<div class="text-secondary fw-bold small mb-2">Step 1</div>
-								<div class="fw-semibold mb-1">Get the JSON</div>
-								<div class="small">Start from scratch, or hit <em>Import from Variables</em> to convert existing Figma Variables to JSON in one click</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<div class="text-secondary fw-bold small mb-2">Step 2</div>
-								<div class="fw-semibold mb-1">Add expressions</div>
-								<div class="small">Replace static values with expressions — manually or with an AI agent</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-4">
-						<div class="card h-100 border-0 bg-body-secondary">
-							<div class="card-body">
-								<div class="text-secondary fw-bold small mb-2">Step 3</div>
-								<div class="fw-semibold mb-1">Apply</div>
-								<div class="small">The plugin checks every expression and writes the results to Figma Variables</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="callout mt-4">
-					<div class="fw-semibold mb-1">Recommendation: treat JSON file as the single source of truth</div>
-					<ul class="small mb-0 mt-1">
-						<li>Store it on GitHub — versioned, reviewable, portable</li>
-						<li>Use the same file for Figma and your frontend token pipeline</li>
-						<li>Figma Variables become an output, not the source</li>
-					</ul>
-				</div>
+		<section id="how-it-works" class="panel">
+			<h2>How it works</h2>
+			<ol class="steps">
+				<li>
+					<h3>Get the JSON</h3>
+					<p>Start from scratch, or hit <em>Import from Variables</em> to convert existing Figma Variables to JSON in one click</p>
+				</li>
+				<li>
+					<h3>Add formulas</h3>
+					<p>Replace static values with formulas — manually or with an AI agent</p>
+				</li>
+				<li>
+					<h3>Apply</h3>
+					<p>The plugin checks every formula and writes the results to Figma Variables</p>
+				</li>
+			</ol>
+			<div class="note note-lime">
+				<h3>Recommendation: treat JSON file as the single source of truth</h3>
+				<ul>
+					<li>Store it on GitHub — versioned, reviewable, portable</li>
+					<li>Use the same file for Figma and your frontend token pipeline</li>
+					<li>Figma Variables become an output, not the source</li>
+				</ul>
+			</div>
 		</section>
 
-		<section id="expressions" class="doc-content">
-				<h2>Expressions</h2>
-
-				<figure>
-					<table class="table table-sm fn-table">
-						<thead>
-							<tr>
-								<th>Expression</th>
-								<th>Example</th>
-								<th>Result</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td>Alias</td>
-								<td><code>"{color.primary}"</code></td>
-								<td><span class="swatch me-1" style="background:#0066FF;"></span><code>#0066FF</code></td>
-							</tr>
-							<tr>
-								<td>Math</td>
-								<td><code>"{spacing.base} * 2"</code><br><code>"Math.round({spacing.base} * 1.3)"</code></td>
-								<td><code>16</code><br><code>10</code></td>
-							</tr>
-							<tr>
-								<td>Merge text</td>
-								<td><code>"{font.family}, sans-serif"</code></td>
-								<td><code>Inter, sans-serif</code></td>
-							</tr>
-							<tr>
-								<td>Opacity</td>
-								<td><code>"alpha({color.primary}, 50%)"</code></td>
-								<td><span class="swatch me-1" style="background:rgba(0,102,255,0.5);"></span><code>rgba(0, 102, 255, 0.5)</code></td>
-							</tr>
-							<tr>
-								<td>Opacity from a token</td>
-								<td><code>"alpha({color.primary}, {opacity.subtle})"</code></td>
-								<td><span class="swatch me-1" style="background:rgba(0,102,255,0.05);"></span><code>rgba(0, 102, 255, 0.05)</code></td>
-							</tr>
-							<tr>
-								<td>Opacity, computed</td>
-								<td><code>"alpha({color.primary}, 25% * 2)"</code></td>
-								<td><span class="swatch me-1" style="background:rgba(0,102,255,0.5);"></span><code>rgba(0, 102, 255, 0.5)</code></td>
-							</tr>
-							<tr>
-								<td>Darken</td>
-								<td><code>"darken({color.primary}, 30%)"</code></td>
-								<td><span class="swatch me-1" style="background:#0027C3;"></span><code>#0027C3</code></td>
-							</tr>
-							<tr>
-								<td>Lighten</td>
-								<td><code>"lighten({color.primary}, 30%)"</code></td>
-								<td><span class="swatch me-1" style="background:#3992FF;"></span><code>#3992FF</code></td>
-							</tr>
-							<tr>
-								<td>Saturate</td>
-								<td><code>"saturate({color.primary}, 50%)"</code></td>
-								<td><span class="swatch me-1" style="background:#003BFF;"></span><code>#003BFF</code></td>
-							</tr>
-							<tr>
-								<td>Desaturate</td>
-								<td><code>"desaturate({color.primary}, 65%)"</code></td>
-								<td><span class="swatch me-1" style="background:#5976A7;"></span><code>#5976A7</code></td>
-							</tr>
-							<tr>
-								<td>Hue shift</td>
-								<td><code>"hueShift({color.primary}, 30deg)"</code></td>
-								<td><span class="swatch me-1" style="background:#7D47F4;"></span><code>#7D47F4</code></td>
-							</tr>
-							<tr>
-								<td>Plain color</td>
-								<td><code>"#0066FF"</code></td>
-								<td><span class="swatch me-1" style="background:#0066FF;"></span><code>#0066FF</code></td>
-							</tr>
-							<tr>
-								<td>Plain number</td>
-								<td><code>8</code></td>
-								<td><code>8</code></td>
-							</tr>
-							<tr>
-								<td>Plain text</td>
-								<td><code>"Inter"</code></td>
-								<td><code>Inter</code></td>
-							</tr>
-						</tbody>
-					</table>
-					<p class="text-muted small">Here <code>spacing.base</code> is <code>8</code> and <code>opacity.subtle</code> is <code>0.05</code>. Amounts can also reference another token, e.g. <code>"alpha({color.primary}, {opacity.subtle})"</code>. That token can hold a percentage (<code>5%</code>) or a decimal (<code>0.05</code>); for <code>hueShift()</code>, just degrees. An amount can also be arithmetic, e.g. <code>"alpha({color.primary}, {opacity.hover} * 2)"</code> or <code>"hueShift({color.primary}, -{angle.accent})"</code>: each token is read as above, then the result is computed. Numbers in it may carry the function's unit (<code>50% / 2</code>); a single number still needs it.</p>
-				</figure>
-
-				<div class="callout mt-4">
-					<div class="fw-semibold mb-1"><code>alpha()</code> stays linked in Figma</div>
-					<ul class="small mb-0 mt-1">
-						<li><code>"alpha({color.primary}, 50%)"</code> becomes a Figma variable that references <code>color/primary</code> with 50% opacity — change the base colour in Figma and every <code>alpha()</code> colour follows.</li>
-						<li>When the opacity comes from a token, the variable references that token's variable too. In Figma, opacity variables hold a percentage: <code>60</code> means 60%. Give such tokens the <code>"$scope": "COLOR_OPACITY"</code> so the plugin reads <code>60</code> the same way.</li>
-						<li><code>alpha()</code> of an <code>alpha()</code> colour stays linked too: with <code>glass</code> = <code>"alpha({color.brand}, 50%)"</code>, <code>"alpha({color.glass}, 50%)"</code> becomes a reference to <code>color/brand</code> at 25%. After an Import the JSON names <code>color.brand</code> directly.</li>
-						<li>With a computed amount, such as <code>"alpha({color.primary}, {opacity.hover} * 2)"</code>, the variable still references <code>color/primary</code>, but its opacity is the computed number: Figma cannot multiply, so the link to <code>opacity.hover</code> is not kept.</li>
-						<li>Over a colour with its own transparency, such as <code>#0066FF80</code>, <code>alpha()</code> writes a fixed colour, as before: there is no opaque variable to reference, and Figma would replace the colour's transparency where <code>alpha()</code> multiplies it.</li>
-					</ul>
-				</div>
-
-				<h4>Accepted color formats</h4>
-
-				<figure>
-					<table class="table table-sm">
-						<thead>
-							<tr>
-								<th>Format</th>
-								<th>Example</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td>Hex</td>
-								<td><code>"#0066FF"</code></td>
-							</tr>
-							<tr>
-								<td>RGB</td>
-								<td><code>"rgb(0, 102, 255)"</code></td>
-							</tr>
-							<tr>
-								<td>RGBA</td>
-								<td><code>"rgba(0, 102, 255, 0.5)"</code></td>
-							</tr>
-							<tr>
-								<td>OKLCH</td>
-								<td><code>"oklch(0.5 0.22 265)"</code></td>
-							</tr>
-							<tr>
-								<td>OKLCH + alpha</td>
-								<td><code>"oklch(0.5 0.22 265 / 0.5)"</code></td>
-							</tr>
-						</tbody>
-					</table>
-				</figure>
-
+		<section id="expressions" class="panel">
+			<h2>Formulas</h2>
+			<div class="table-scroll">
+				<table class="table table-formulas">
+					<thead>
+						<tr>
+							<th scope="col">Formula</th>
+							<th scope="col">Example</th>
+							<th scope="col">Result</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">Alias</th>
+							<td><code>"{color.primary}"</code></td>
+							<td><span class="swatch" style="background:#0066FF"></span><code>#0066FF</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Math</th>
+							<td><code>"{spacing.base} * 2"</code><br><code>"Math.round({spacing.base} * 1.3)"</code></td>
+							<td><code>16</code><br><code>10</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Merge text</th>
+							<td><code>"{font.family}, sans-serif"</code></td>
+							<td><code>Inter, sans-serif</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Opacity</th>
+							<td><code>"alpha({color.primary}, 50%)"</code></td>
+							<td><span class="swatch" style="background:rgba(0,102,255,0.5)"></span><code>rgba(0, 102, 255, 0.5)</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Opacity from a token</th>
+							<td><code>"alpha({color.primary}, {opacity.subtle})"</code></td>
+							<td><span class="swatch" style="background:rgba(0,102,255,0.05)"></span><code>rgba(0, 102, 255, 0.05)</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Opacity, computed</th>
+							<td><code>"alpha({color.primary}, 25% * 2)"</code></td>
+							<td><span class="swatch" style="background:rgba(0,102,255,0.5)"></span><code>rgba(0, 102, 255, 0.5)</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Darken</th>
+							<td><code>"darken({color.primary}, 30%)"</code></td>
+							<td><span class="swatch" style="background:#0027C3"></span><code>#0027C3</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Lighten</th>
+							<td><code>"lighten({color.primary}, 30%)"</code></td>
+							<td><span class="swatch" style="background:#3992FF"></span><code>#3992FF</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Saturate</th>
+							<td><code>"saturate({color.primary}, 50%)"</code></td>
+							<td><span class="swatch" style="background:#003BFF"></span><code>#003BFF</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Desaturate</th>
+							<td><code>"desaturate({color.primary}, 65%)"</code></td>
+							<td><span class="swatch" style="background:#5976A7"></span><code>#5976A7</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Hue shift</th>
+							<td><code>"hueShift({color.primary}, 30deg)"</code></td>
+							<td><span class="swatch" style="background:#7D47F4"></span><code>#7D47F4</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Plain color</th>
+							<td><code>"#0066FF"</code></td>
+							<td><span class="swatch" style="background:#0066FF"></span><code>#0066FF</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Plain number</th>
+							<td><code>8</code></td>
+							<td><code>8</code></td>
+						</tr>
+						<tr>
+							<th scope="row">Plain text</th>
+							<td><code>"Inter"</code></td>
+							<td><code>Inter</code></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="text-muted">Here <code>spacing.base</code> is <code>8</code> and <code>opacity.subtle</code> is <code>0.05</code>. Amounts can also reference another token, e.g. <code>"alpha({color.primary}, {opacity.subtle})"</code>. That token can hold a percentage (<code>5%</code>) or a decimal (<code>0.05</code>); for <code>hueShift()</code>, just degrees. An amount can also be arithmetic, e.g. <code>"alpha({color.primary}, {opacity.hover} * 2)"</code> or <code>"hueShift({color.primary}, -{angle.accent})"</code>: each token is read as above, then the result is computed. Numbers in it may carry the function's unit (<code>50% / 2</code>); a single number still needs it.</p>
+			<div class="note note-violet">
+				<h3><code>alpha()</code> stays linked in Figma</h3>
+				<ul>
+					<li><code>"alpha({color.primary}, 50%)"</code> becomes a Figma variable that references <code>color/primary</code> with 50% opacity — change the base colour in Figma and every <code>alpha()</code> colour follows.</li>
+					<li>When the opacity comes from a token, the variable references that token's variable too. In Figma, opacity variables hold a percentage: <code>60</code> means 60%. Give such tokens the <code>"$scope": "COLOR_OPACITY"</code> so the plugin reads <code>60</code> the same way.</li>
+					<li><code>alpha()</code> of an <code>alpha()</code> colour stays linked too: with <code>glass</code> = <code>"alpha({color.brand}, 50%)"</code>, <code>"alpha({color.glass}, 50%)"</code> becomes a reference to <code>color/brand</code> at 25%. After an Import the JSON names <code>color.brand</code> directly.</li>
+					<li>With a computed amount, such as <code>"alpha({color.primary}, {opacity.hover} * 2)"</code>, the variable still references <code>color/primary</code>, but its opacity is the computed number: Figma cannot multiply, so the link to <code>opacity.hover</code> is not kept.</li>
+					<li>Over a colour with its own transparency, such as <code>#0066FF80</code>, <code>alpha()</code> writes a fixed colour, as before: there is no opaque variable to reference, and Figma would replace the colour's transparency where <code>alpha()</code> multiplies it.</li>
+				</ul>
+			</div>
+			<h3 class="subheading">Accepted color formats</h3>
+			<table class="table table-formats">
+				<thead>
+					<tr>
+						<th scope="col">Format</th>
+						<th scope="col">Example</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Hex</th>
+						<td><code>"#0066FF"</code></td>
+					</tr>
+					<tr>
+						<th scope="row">RGB</th>
+						<td><code>"rgb(0, 102, 255)"</code></td>
+					</tr>
+					<tr>
+						<th scope="row">RGBA</th>
+						<td><code>"rgba(0, 102, 255, 0.5)"</code></td>
+					</tr>
+					<tr>
+						<th scope="row">OKLCH</th>
+						<td><code>"oklch(0.5 0.22 265)"</code></td>
+					</tr>
+					<tr>
+						<th scope="row">OKLCH + alpha</th>
+						<td><code>"oklch(0.5 0.22 265 / 0.5)"</code></td>
+					</tr>
+				</tbody>
+			</table>
 		</section>
 
-		<section id="excluding" class="doc-content">
-			<h2>Excluding tokens</h2>
-			<p>Prefix any key with <code>_</code> to exclude it from being applied to Figma Variables. Works at any nesting level: collection, group, or individual token.</p>
-			<pre class="code-block"><code>{
-  "spacing": {
-    "_base": { "$type": "number", "$value": 8 },
-    "xs":    { "$type": "number", "$value": "{spacing._base} * 1" },
-    "sm":    { "$type": "number", "$value": "{spacing._base} * 1.5" },
-    "md":    { "$type": "number", "$value": "{spacing._base} * 2" },
-    "lg":    { "$type": "number", "$value": "{spacing._base} * 3" },
-    "xl":    { "$type": "number", "$value": "{spacing._base} * 4" }
+		<section id="excluding" class="panel panel-dark">
+			<div class="excluding-text">
+				<h2>Excluding tokens</h2>
+				<p>Prefix any key with <code>_</code> to exclude it from being applied to Figma Variables. Works at any nesting level: collection, group, or individual token.</p>
+				<p class="text-muted"><code>_base</code> is a helper — it is not created as a Figma Variable. <code>xs</code>–<code>xl</code> are applied with their computed values.</p>
+			</div>
+			<pre class="excluding-code"><code>{
+  <span class="j-name">"spacing"</span>: {
+<span class="code-highlight">    <span class="j-helper">"_base"</span>: { "$type": "number", "$value": <span class="j-number">8</span> }</span>,
+    <span class="j-name">"xs"</span>: { "$type": "number", "$value": "<span class="j-ref">{spacing._base}</span> * <span class="j-number">1</span>" },
+    <span class="j-name">"sm"</span>: { "$type": "number", "$value": "<span class="j-ref">{spacing._base}</span> * <span class="j-number">1.5</span>" },
+    <span class="j-name">"md"</span>: { "$type": "number", "$value": "<span class="j-ref">{spacing._base}</span> * <span class="j-number">2</span>" },
+    <span class="j-name">"lg"</span>: { "$type": "number", "$value": "<span class="j-ref">{spacing._base}</span> * <span class="j-number">3</span>" },
+    <span class="j-name">"xl"</span>: { "$type": "number", "$value": "<span class="j-ref">{spacing._base}</span> * <span class="j-number">4</span>" }
   }
 }</code></pre>
-			<p class="small text-secondary mt-2"><code>_base</code> is a helper — it is not created as a Figma Variable. <code>xs</code>–<code>xl</code> are applied with their computed values.</p>
-	</section>
-
-	<section id="examples" class="doc-content">
-				<h2>Examples</h2>
-
-				<div class="d-flex gap-4 align-items-center mt-3 mb-2">
-					<label class="form-check form-switch mb-0 example-toggle">
-						<input class="form-check-input" type="checkbox" role="switch" id="toggle-modes" onchange="plausible('Example toggle', { props: { toggle: 'Multi-mode', state: this.checked ? 'on' : 'off' } })">
-						<span class="small">Multi-mode</span>
-					</label>
-					<label class="form-check form-switch mb-0 example-toggle">
-						<input class="form-check-input" type="checkbox" role="switch" id="toggle-desc" onchange="plausible('Example toggle', { props: { toggle: 'Description', state: this.checked ? 'on' : 'off' } })">
-						<span class="small">Description</span>
-					</label>
-					<label class="form-check form-switch mb-0 example-toggle">
-						<input class="form-check-input" type="checkbox" role="switch" id="toggle-scope" onchange="plausible('Example toggle', { props: { toggle: 'Scope', state: this.checked ? 'on' : 'off' } })">
-						<span class="small">Scope</span>
-					</label>
-				</div>
-
-				<div class="example-layout">
-					<div>
-						<div class="text-uppercase fw-bold text-secondary small mb-1 label-spaced">json</div>
-						<div class="example-code">
-							<pre class="code-block mb-0"><code id="json-panel"></code></pre>
-							<button type="button" id="copy-json" class="btn btn-light btn-sm border">Copy</button>
-						</div>
-					</div>
-					<div class="example-arrow" aria-hidden="true">→</div>
-					<div>
-						<div class="text-uppercase fw-bold text-secondary small mb-1 label-spaced">Figma Variables</div>
-						<div id="vars-panel"></div>
-						<p class="small text-secondary mt-2 mb-0"><code>angle._accent</code> does not become a variable: its name starts with <code>_</code>.</p>
-					</div>
-				</div>
-
 		</section>
 
+		<section id="examples" class="panel">
+			<div class="examples-header">
+				<h2>Examples</h2>
+				<label class="toggle">
+					<input type="checkbox" role="switch" id="toggle-modes" onchange="plausible('Example toggle', { props: { toggle: 'Multi-mode', state: this.checked ? 'on' : 'off' } })">
+					<span>Multi-mode</span>
+				</label>
+				<label class="toggle">
+					<input type="checkbox" role="switch" id="toggle-desc" onchange="plausible('Example toggle', { props: { toggle: 'Description', state: this.checked ? 'on' : 'off' } })">
+					<span>Description</span>
+				</label>
+				<label class="toggle">
+					<input type="checkbox" role="switch" id="toggle-scope" onchange="plausible('Example toggle', { props: { toggle: 'Scope', state: this.checked ? 'on' : 'off' } })">
+					<span>Scope</span>
+				</label>
+			</div>
+			<div class="examples">
+				<div class="example-json">
+					<div class="example-bar">
+						<h3>JSON</h3>
+						<button type="button" id="copy-json" class="copy-button">Copy</button>
+					</div>
+					<pre class="example-code" tabindex="0" role="region" aria-label="JSON example"><code id="json-panel"></code></pre>
+				</div>
+				<div class="example-variables">
+					<div class="example-bar">
+						<h3>Figma Variables</h3>
+					</div>
+					<div id="vars-panel"></div>
+					<p class="text-muted"><code>angle._accent</code> does not become a variable: its name starts with <code>_</code>.</p>
+				</div>
+			</div>
+		</section>
 	</main>
-
 	</div>
 
 	<script src="example-data.js"></script>

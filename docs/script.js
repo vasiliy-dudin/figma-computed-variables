@@ -3,6 +3,8 @@
 
   var MODES = ['Light', 'Dark'];
   var COPIED_LABEL_MS = 2000;
+  // Must stay above the largest scroll-margin-top of a section in style.css.
+  var ACTIVE_SECTION_OFFSET_PX = 120;
 
   // ── Example as JSON text ──────────────────────────────────
 
@@ -52,16 +54,21 @@
   }
 
   function highlightString(text) {
-    var inner = text.replace(/([A-Za-z.]+)(?=\()|\{[^}]+\}/g, function (match, functionName) {
-      return mark(functionName ? 'j-fn' : 'j-ref', match);
+    return text.replace(/([A-Za-z.]+)(?=\()|\{[^}]+\}|#[0-9A-F]{6}|\d+(?:\.\d+)?%?/g, function (match, functionName) {
+      if (functionName) return mark('j-fn', match);
+      return mark(match[0] === '{' ? 'j-ref' : 'j-number', match);
     });
-    return mark('j-string', inner);
+  }
+
+  /** Token, group and mode names stand out; keys such as "$type" do not. */
+  function highlightKey(key) {
+    return key.startsWith('"$') ? key : mark('j-name', key);
   }
 
   function highlight(json) {
-    return json.replace(/("[^"]*")(:)?|\d+|[{}[\],]+/g, function (match, string, colon) {
-      if (string) return colon ? mark('j-key', string) + mark('j-brace', colon) : highlightString(string);
-      return mark(/\d/.test(match) ? 'j-number' : 'j-brace', match);
+    return json.replace(/("[^"]*")(:)?|\d+/g, function (match, string, colon) {
+      if (!string) return mark('j-number', match);
+      return colon ? highlightKey(string) + colon : highlightString(string);
     });
   }
 
@@ -80,12 +87,10 @@
 
   function cellContent(shown) {
     if (shown.alias) {
-      return '<span class="badge border border-primary bg-transparent text-primary font-monospace fw-normal d-inline-flex align-items-center gap-2">' +
-        swatch(shown.color) + shown.alias + (shown.opacity ? ' ' + shown.opacity : '') + '</span>';
+      return '<span class="vars-alias">' + swatch(shown.color) + shown.alias + '</span>' + (shown.opacity ? ' ' + shown.opacity : '');
     }
-    if (shown.color) return swatch(shown.color) + '<span class="vars-hex">' + shown.color + '</span>';
-    if (shown.text) return '<span class="vars-hex ms-0 text-wrap">' + shown.text + '</span>';
-    return '<span class="vars-num-val">' + shown.number + '</span>';
+    if (shown.color) return swatch(shown.color) + shown.color;
+    return shown.text || String(shown.number);
   }
 
   function renderRow(token, columns) {
@@ -93,19 +98,23 @@
       // A token with one value has it in every mode.
       return '<td>' + cellContent(token.shown[i] || token.shown[0]) + '</td>';
     });
-    return '<tr><td class="vars-name">' + token.path.replace('.', '/') + '</td>' + cells.join('') + '</tr>';
+    return '<tr><th scope="row">' + token.path.replace('.', '/') + '</th>' + cells.join('') + '</tr>';
   }
 
-  function renderTable(multi) {
+  function renderCollection(collection, multi) {
     var columns = multi ? MODES : ['Value'];
-    var headings = ['Variable'].concat(columns).map(function (name) { return '<th>' + name + '</th>'; }).join('');
-    var rows = window.EXAMPLE_COLLECTIONS.map(function (collection) {
-      // A token without `shown` starts with "_": it does not become a variable.
-      var tokens = collection.tokens.filter(function (token) { return token.shown; });
-      return '<tr><td colspan="' + (columns.length + 1) + '" class="vars-group">' + collection.name + '</td></tr>' +
-        tokens.map(function (token) { return renderRow(token, columns); }).join('');
-    }).join('');
-    return '<div class="vars-table-wrap"><table class="vars-table"><thead><tr>' + headings + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    var headings = ['Variable'].concat(columns).map(function (name) { return '<th scope="col">' + name + '</th>'; }).join('');
+    // A token without `shown` starts with "_": it does not become a variable.
+    var rows = collection.tokens
+      .filter(function (token) { return token.shown; })
+      .map(function (token) { return renderRow(token, columns); })
+      .join('');
+    return '<div class="vars-group"><h4>' + collection.name + '</h4>' +
+      '<table class="table vars-table' + (multi ? ' vars-table-modes' : '') + '"><thead><tr>' + headings + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderVariables(multi) {
+    return window.EXAMPLE_COLLECTIONS.map(function (collection) { return renderCollection(collection, multi); }).join('');
   }
 
   // ── Example controls ──────────────────────────────────────
@@ -121,7 +130,7 @@
     function update() {
       var options = { multi: toggles.multi.checked, description: toggles.description.checked, scope: toggles.scope.checked };
       jsonPanel.innerHTML = toLines(highlight(formatNode(buildJson(options), '')));
-      document.getElementById('vars-panel').innerHTML = renderTable(options.multi);
+      document.getElementById('vars-panel').innerHTML = renderVariables(options.multi);
     }
 
     Object.values(toggles).forEach(function (toggle) { toggle.addEventListener('change', update); });
@@ -158,7 +167,7 @@
 
     navLinks[0].addEventListener('click', function (e) {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0 });
     });
 
     var sectionIds = Array.from(navLinks).map(function (a) {
@@ -170,18 +179,18 @@
     }).filter(Boolean);
 
     function updateActive() {
-      var offset = 100;
       var current = sections[0];
 
       sections.forEach(function (el) {
         var top = el.getBoundingClientRect().top + window.scrollY;
-        if (top - offset <= window.scrollY) {
+        if (top - ACTIVE_SECTION_OFFSET_PX <= window.scrollY) {
           current = el;
         }
       });
 
       navLinks.forEach(function (a) {
-        a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+        if (a.getAttribute('href') === '#' + current.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
     }
 
