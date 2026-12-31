@@ -1,6 +1,7 @@
 /* The package's 11px text and 24px controls are too small for a window people read and type in. */
 :root {
 	--font-size-base: 14px;
+	--font-size-code: 15px;
 	--line-height-base: 20px;
 	--control-height: 32px;
 }
@@ -20,11 +21,11 @@ input[type='text'] {
 /* CodeMirror adds its own styles after these, so the selectors must be more specific than its two classes. */
 .editor-container .cm-editor {
 	height: 100%;
-	font-size: var(--font-size-base);
 }
 
 .editor-container .cm-editor .cm-scroller {
 	font-family: var(--font-family-code);
+	font-size: var(--font-size-code);
 }
 
 /* The package aligns these labels to 11px text; centre them for ours. */
