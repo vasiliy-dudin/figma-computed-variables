@@ -239,7 +239,7 @@ function App() {
 				onUndoFailed={showActionError}
 			/>
 
-			{toast && <Toast key={toast.id} message={toast.message} />}
+			<Toast toast={toast} />
 
 			<Footer {...tokenStats} isSaved={isSaved && !isEditorEmpty} />
 			<ResizeHandle />

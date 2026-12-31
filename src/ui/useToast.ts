@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 const TOAST_DURATION_MS = 2000;
 
-interface ToastState {
+export interface ToastState {
 	message: string;
 	/** Differs for every toast, so that repeating a message restarts its animation. */
 	id: number;
