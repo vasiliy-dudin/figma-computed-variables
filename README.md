@@ -110,6 +110,7 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
         "$type": "color",
         "$value": "darken({color.button}, 15%)"
       },
+      "success": { "$type": "color", "$value": "oklch(0.6 0.15 150)" },
       "accent": {
         "$type": "color",
         "$value": "hueShift({color.button}, {angle._accent})"
@@ -215,6 +216,13 @@ A token with one value has it in every mode.
         "$value": {
           "Light": "darken({color.button}, 15%)",
           "Dark": "lighten({color.button}, 15%)"
+        }
+      },
+      "success": {
+        "$type": "color",
+        "$value": {
+          "Light": "oklch(0.6 0.15 150)",
+          "Dark": "oklch(0.75 0.15 150)"
         }
       },
       "accent": {

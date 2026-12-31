@@ -25,6 +25,8 @@ window.EXAMPLE_COLLECTIONS = [
         shown: [{ alias: 'color/blue', color: '#0066FF' }] },
       { path: 'color.buttonHover', type: 'color', light: 'darken({color.button}, 15%)', dark: 'lighten({color.button}, 15%)',
         shown: [{ color: '#0049E1' }, { color: '#227CFF' }] },
+      { path: 'color.success', type: 'color', light: 'oklch(0.6 0.15 150)', dark: 'oklch(0.75 0.15 150)',
+        shown: [{ color: '#25984D' }, { color: '#5DC879' }] },
       { path: 'color.accent', type: 'color', light: 'hueShift({color.button}, {angle._accent})',
         shown: [{ color: '#7D47F4' }] },
       { path: 'color.selected', type: 'color', light: 'alpha({color.blue}, {opacity.selected})',
