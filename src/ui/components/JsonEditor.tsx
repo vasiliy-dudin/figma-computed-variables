@@ -7,11 +7,12 @@ import { EditorState, Transaction } from '@codemirror/state';
 import type { RefObject } from 'preact';
 import { editorTheme } from '@ui/editor/editorTheme';
 import { jsonHighlight } from '@ui/editor/jsonHighlight';
+import { searchPanel } from '@ui/editor/searchPanel';
 
 interface JsonEditorProps {
 	value: string;
 	onChange: (value: string) => void;
-	/** Filled with the editor, so that buttons outside it can show a line. */
+	/** Filled with the editor, so that buttons outside it can open search or show a line. */
 	viewRef: RefObject<EditorView | null>;
 }
 
@@ -28,6 +29,7 @@ export function JsonEditor({ value, onChange, viewRef }: JsonEditorProps) {
 				json(),
 				editorTheme,
 				jsonHighlight,
+				searchPanel,
 				keymap.of([
 					{
 						key: 'Tab',

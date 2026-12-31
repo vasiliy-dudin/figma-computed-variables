@@ -49,11 +49,14 @@ src/
 │   ├── editor/           # CodeMirror extensions and helpers
 │   │   ├── editorTheme.ts    # Editor colours, dark in both Figma themes
 │   │   ├── jsonHighlight.ts  # Colours for token names, service keys, references
+│   │   ├── searchPanel.tsx   # Mounts SearchPanel.tsx in the editor
+│   │   ├── searchMatches.ts  # Match count next to the search field
 │   │   ├── tokenPositions.ts # Where an error's token is written in the text
 │   │   ├── showRange.ts      # Selects or replaces a place and scrolls to it
 │   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
 │       ├── JsonEditor.tsx
+│       ├── SearchPanel.tsx
 │       ├── Header.tsx
 │       ├── Toolbar.tsx
 │       ├── ImportConfirmModal.tsx

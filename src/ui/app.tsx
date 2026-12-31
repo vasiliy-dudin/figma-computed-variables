@@ -1,5 +1,6 @@
 import { h } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { openSearchPanel } from "@codemirror/search";
 import type { EditorView } from "@codemirror/view";
 import { JsonEditor } from "@ui/components/JsonEditor";
 import { Toolbar } from "@ui/components/Toolbar";
@@ -166,7 +167,7 @@ function App() {
 
 	return (
 		<div class="layout-column">
-			<Header />
+			<Header onFind={isEditorEmpty ? undefined : () => withEditor(openSearchPanel)} />
 
 			<div class="layout-fill">
 				<JsonEditor value={jsonText} onChange={setJsonText} viewRef={editorViewRef} />

@@ -17,6 +17,9 @@ const COLOR = {
 	// Translucent, because an opaque line would hide the selection drawn beneath it.
 	activeLine: 'rgba(140, 200, 255, 0.09)',
 	occurrence: 'rgba(255, 255, 255, 0.16)',
+	match: 'rgba(255, 205, 41, 0.35)',
+	currentMatch: '#ffcd29',
+	onCurrentMatch: '#1e1e1e',
 } as const;
 
 const SELECTION = '.cm-selectionLayer .cm-selectionBackground';
@@ -24,6 +27,7 @@ const SELECTION = '.cm-selectionLayer .cm-selectionBackground';
 const layout = {
 	'&': { color: COLOR.muted },
 	'&.cm-focused': { outline: 'none' },
+	// The field is the scrolling part alone, because the search panel sits above it.
 	// Clipped, because a border radius leaves the scrollbars square and they cover three of the corners.
 	'.cm-scroller': {
 		clipPath: 'inset(0 round var(--border-radius-12))',
@@ -39,6 +43,9 @@ const layout = {
 	'.cm-foldPlaceholder': { backgroundColor: COLOR.surface, border: 'none', color: COLOR.muted },
 	'&.cm-focused .cm-matchingBracket, .cm-selectionMatch': { backgroundColor: COLOR.occurrence },
 	'&.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent', color: COLOR.error },
+	// The search panel is part of the window around the field, so it follows Figma's theme.
+	'.cm-panels': { backgroundColor: 'var(--figma-color-bg)', color: 'var(--figma-color-text)' },
+	'.cm-panels.cm-panels-top': { borderBottom: 'none' },
 };
 
 const tokens = {
@@ -47,6 +54,10 @@ const tokens = {
 	[`.${HIGHLIGHT_CLASS.literal}`]: { color: COLOR.literal },
 	[`.${HIGHLIGHT_CLASS.reference}`]: { color: COLOR.reference },
 	[`.${HIGHLIGHT_CLASS.colorFunction}`]: { color: COLOR.colorFunction },
+	'.cm-searchMatch': { backgroundColor: COLOR.match },
+	'.cm-searchMatch-selected': { backgroundColor: COLOR.currentMatch },
+	// After the token colours, which are hard to read on this yellow.
+	'.cm-searchMatch-selected, .cm-searchMatch-selected *': { color: COLOR.onCurrentMatch },
 };
 
 /** The look of the JSON field, the same in Figma's light and dark themes. */
