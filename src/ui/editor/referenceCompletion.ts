@@ -8,6 +8,7 @@ import { createTokenMap } from '@core/tokenUtils';
 import type { RGBA } from '@core/types';
 import { tokenModel } from './tokenModel';
 import type { TokenModel } from './tokenModel';
+import { escapeForJson } from './tokenPositions';
 import { createSwatch } from './valueLabel';
 
 interface ReferenceOption extends Completion {
@@ -16,6 +17,7 @@ interface ReferenceOption extends Completion {
 
 const OPEN_REFERENCE = /\{[^{}"]*$/;
 const REFERENCE_TEXT = /^[^{}"]*$/;
+const REST_OF_REFERENCE = /^[^{}"]*(?=\})/;
 const CLOSING_BRACE = '}';
 // Before the label, which CodeMirror puts at 50.
 const SWATCH_POSITION = 20;
@@ -44,10 +46,13 @@ function listOptions({ json, values }: TokenModel): ReferenceOption[] {
 }
 
 function insertReference(view: EditorView, { label }: Completion, from: number, to: number): void {
-	const isClosed = view.state.sliceDoc(to, to + 1) === CLOSING_BRACE;
+	const path = escapeForJson(label);
+	const lineEnd = view.state.doc.lineAt(to).to;
+	const rest = view.state.sliceDoc(to, lineEnd).match(REST_OF_REFERENCE);
+	const change = rest ? { from, to: to + rest[0].length, insert: path } : { from, to, insert: path + CLOSING_BRACE };
 	view.dispatch({
-		changes: { from, to, insert: isClosed ? label : label + CLOSING_BRACE },
-		selection: { anchor: from + label.length + 1 },
+		changes: change,
+		selection: { anchor: from + path.length + 1 },
 		userEvent: 'input.complete',
 	});
 }
