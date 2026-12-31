@@ -17,14 +17,22 @@ export interface TextRange {
 
 export interface JsonPositions {
 	/** Dotted path, such as "semantic.color.background.$value.dark", to where it is written. */
-	paths: Map<string, TextRange>;
+	paths: ReadonlyMap<string, TextRange>;
 	syntaxError: TextRange | null;
 }
 
 type SyntaxNode = ReturnType<typeof jsonLanguage.parser.parse>['topNode'];
 
+// Reading a large text is slow, and after each edit several parts of the window ask about the same one.
+let latest: { jsonText: string; positions: JsonPositions } | null = null;
+
 /** Finds where every key of the token JSON is written. Works on broken JSON too. */
 export function findPositions(jsonText: string): JsonPositions {
+	if (latest?.jsonText !== jsonText) latest = { jsonText, positions: readPositions(jsonText) };
+	return latest.positions;
+}
+
+function readPositions(jsonText: string): JsonPositions {
 	const paths = new Map<string, TextRange>();
 	const tree = jsonLanguage.parser.parse(jsonText);
 	const root = tree.topNode.getChild('Object');

@@ -20,6 +20,15 @@ function textFor(error: Partial<ValidationError>, jsonText = JSON_TEXT): string 
 	return range && jsonText.slice(range.from, range.to);
 }
 
+describe('findPositions', () => {
+	it('reads the same text once, and a changed text again', () => {
+		const first = findPositions('{"a": 1}');
+		expect(findPositions('{"a": 1}')).toBe(first);
+		expect([...findPositions('{"b": 1}').paths.keys()]).toEqual(['b']);
+		expect([...findPositions('{"a": 1}').paths.keys()]).toEqual(['a']);
+	});
+});
+
 describe('locateError', () => {
 	it('points at the value of the mode the error names', () => {
 		expect(textFor({ token: 'color.background', mode: 'dark' })).toBe('"{color.surfce}"');
