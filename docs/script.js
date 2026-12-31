@@ -2,8 +2,6 @@
   'use strict';
 
   var MODES = ['Light', 'Dark'];
-  // A plain token stays on one line while it fits the panel.
-  var MAX_LINE_LENGTH = 72;
   var COPIED_LABEL_MS = 2000;
 
   // ── Example as JSON text ──────────────────────────────────
@@ -36,29 +34,13 @@
     return json;
   }
 
-  function isPlain(node) {
-    return Object.values(node).every(function (value) { return typeof value !== 'object'; });
-  }
-
-  function formatInline(node) {
-    var isList = Array.isArray(node);
-    var parts = Object.entries(node).map(function (entry) {
-      return (isList ? '' : JSON.stringify(entry[0]) + ': ') + JSON.stringify(entry[1]);
-    });
-    return isList ? '[' + parts.join(', ') + ']' : '{ ' + parts.join(', ') + ' }';
-  }
-
-  function formatNode(node, indent, prefixLength) {
+  function formatNode(node, indent) {
     if (typeof node !== 'object') return JSON.stringify(node);
-    var inline = formatInline(node);
-    if (Array.isArray(node)) return inline;
-    // Modes always get a line each, so that they are easy to compare.
-    if (node.$type && isPlain(node) && prefixLength + inline.length <= MAX_LINE_LENGTH) return inline;
+    if (Array.isArray(node)) return '[' + node.map(function (item) { return JSON.stringify(item); }).join(', ') + ']';
 
     var inner = indent + '  ';
     var lines = Object.entries(node).map(function (entry) {
-      var prefix = inner + JSON.stringify(entry[0]) + ': ';
-      return prefix + formatNode(entry[1], inner, prefix.length);
+      return inner + JSON.stringify(entry[0]) + ': ' + formatNode(entry[1], inner);
     });
     return '{\n' + lines.join(',\n') + '\n' + indent + '}';
   }
@@ -83,6 +65,13 @@
     });
   }
 
+  /** Each line is a block of its own, so that a long one wraps under its own start. */
+  function toLines(html) {
+    return html.split('\n').map(function (line) {
+      return '<span class="code-line" style="--indent:' + line.search(/\S/) + 'ch">' + line + '\n</span>';
+    }).join('');
+  }
+
   // ── Variables table ───────────────────────────────────────
 
   function swatch(color) {
@@ -92,29 +81,31 @@
   function cellContent(shown) {
     if (shown.alias) {
       return '<span class="badge border border-primary bg-transparent text-primary font-monospace fw-normal d-inline-flex align-items-center gap-2">' +
-        swatch(shown.color) + shown.alias + (shown.opacity ? ' · ' + shown.opacity : '') + '</span>';
+        swatch(shown.color) + shown.alias + (shown.opacity ? ' ' + shown.opacity : '') + '</span>';
     }
     if (shown.color) return swatch(shown.color) + '<span class="vars-hex">' + shown.color + '</span>';
-    if (shown.text) return '<span class="vars-hex ms-0">' + shown.text + '</span>';
+    if (shown.text) return '<span class="vars-hex ms-0 text-wrap">' + shown.text + '</span>';
     return '<span class="vars-num-val">' + shown.number + '</span>';
   }
 
-  function renderRow(token, multi) {
-    var values = multi && token.shown.length === 1 ? [token.shown[0], token.shown[0]] : token.shown.slice(0, multi ? 2 : 1);
-    return '<tr><td class="vars-name">' + token.path.replace('.', '/') + '</td>' + values.map(function (shown) {
-      return '<td class="vars-val">' + cellContent(shown) + '</td>';
-    }).join('') + '</tr>';
+  function renderRow(token, columns) {
+    var cells = columns.map(function (_, i) {
+      // A token with one value has it in every mode.
+      return '<td>' + cellContent(token.shown[i] || token.shown[0]) + '</td>';
+    });
+    return '<tr><td class="vars-name">' + token.path.replace('.', '/') + '</td>' + cells.join('') + '</tr>';
   }
 
-  function renderCollection(collection, multi) {
-    var hasModes = multi && collection.tokens.some(function (token) { return token.dark !== undefined; });
-    var headings = (hasModes ? MODES : ['Value']).map(function (name) { return '<th>' + name + '</th>'; }).join('');
-    // A token without `shown` starts with "_": it does not become a variable.
-    var rows = collection.tokens
-      .filter(function (token) { return token.shown; })
-      .map(function (token) { return renderRow(token, hasModes); });
-    return '<div class="vars-table-wrap"><table class="vars-table"><thead><tr><th>' + collection.name + '</th>' + headings +
-      '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  function renderTable(multi) {
+    var columns = multi ? MODES : ['Value'];
+    var headings = ['Variable'].concat(columns).map(function (name) { return '<th>' + name + '</th>'; }).join('');
+    var rows = window.EXAMPLE_COLLECTIONS.map(function (collection) {
+      // A token without `shown` starts with "_": it does not become a variable.
+      var tokens = collection.tokens.filter(function (token) { return token.shown; });
+      return '<tr><td colspan="' + (columns.length + 1) + '" class="vars-group">' + collection.name + '</td></tr>' +
+        tokens.map(function (token) { return renderRow(token, columns); }).join('');
+    }).join('');
+    return '<div class="vars-table-wrap"><table class="vars-table"><thead><tr>' + headings + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   // ── Example controls ──────────────────────────────────────
@@ -129,10 +120,8 @@
 
     function update() {
       var options = { multi: toggles.multi.checked, description: toggles.description.checked, scope: toggles.scope.checked };
-      jsonPanel.innerHTML = highlight(formatNode(buildJson(options), '', 0));
-      document.getElementById('vars-panel').innerHTML = window.EXAMPLE_COLLECTIONS.map(function (collection) {
-        return renderCollection(collection, options.multi);
-      }).join('');
+      jsonPanel.innerHTML = toLines(highlight(formatNode(buildJson(options), '')));
+      document.getElementById('vars-panel').innerHTML = renderTable(options.multi);
     }
 
     Object.values(toggles).forEach(function (toggle) { toggle.addEventListener('change', update); });

@@ -160,21 +160,35 @@ section {
 
 .example-layout {
 	display: grid;
-	/* The table takes the width it needs, and the JSON scrolls in the rest. */
-	grid-template-columns: minmax(0, 1fr) auto auto;
+	/* Equal halves, unless the table needs more. */
+	grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr);
 	align-items: start;
 	margin-top: 1.25rem;
 }
 .example-layout > div:last-child { position: sticky; top: 1.5rem; }
 .example-arrow {
 	color: var(--bs-secondary-color);
-	padding: 2rem 1.25rem 0;
+	padding: 2rem 0.75rem 0;
 	font-size: 1.75rem;
 	position: sticky;
 	top: 110px;
 	align-self: start;
 	-webkit-user-select: none;
 	user-select: none;
+}
+.example-code {
+	position: relative;
+}
+.example-code .btn {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+}
+.code-line {
+	display: block;
+	padding-left: calc(var(--indent) + 2ch);
+	text-indent: calc(-1 * var(--indent) - 2ch);
+	white-space: pre-wrap;
 }
 .swatch {
 	display: inline-block;
@@ -198,7 +212,6 @@ section {
 	border-collapse: collapse;
 	background: var(--code-bg);
 	margin: 0;
-	font-size: 0.85em;
 }
 .vars-table th {
 	text-transform: uppercase;
@@ -245,8 +258,8 @@ section {
 
 /* ── Narrow — JSON above the table ─────────────────────────── */
 
-@media (max-width: 1600px) {
-	.example-layout { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1300px) {
+	.example-layout { grid-template-columns: minmax(0, 1fr); max-width: 45rem; }
 	/* Keeps the table within reach of the switches above the JSON. */
 	.example-layout .code-block { max-height: 32rem; overflow-y: auto; }
 	.example-arrow { position: static; text-align: center; padding: 0.5rem 0; transform: rotate(90deg); }

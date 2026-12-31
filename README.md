@@ -114,13 +114,13 @@ Prefix any key with `_` to exclude it from being applied to Figma Variables. Wor
         "$type": "color",
         "$value": "hueShift({color.button}, {angle._accent})"
       },
-      "selection": {
+      "selected": {
         "$type": "color",
-        "$value": "alpha({color.button}, {opacity.selected})"
+        "$value": "alpha({color.blue}, {opacity.selected})"
       },
-      "selectionHover": {
+      "pressed": {
         "$type": "color",
-        "$value": "alpha({color.button}, {opacity.selected} * 2)"
+        "$value": "alpha({color.blue}, {opacity.selected} * 2)"
       }
     },
     "spacing": {
@@ -221,13 +221,13 @@ A token with one value has it in every mode.
         "$type": "color",
         "$value": "hueShift({color.button}, {angle._accent})"
       },
-      "selection": {
+      "selected": {
         "$type": "color",
-        "$value": "alpha({color.button}, {opacity.selected})"
+        "$value": "alpha({color.blue}, {opacity.selected})"
       },
-      "selectionHover": {
+      "pressed": {
         "$type": "color",
-        "$value": "alpha({color.button}, {opacity.selected} * 2)"
+        "$value": "alpha({color.blue}, {opacity.selected} * 2)"
       }
     },
     "spacing": {
