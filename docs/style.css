@@ -151,28 +151,6 @@ pre code {
 	letter-spacing: -0.015em;
 	text-wrap: balance;
 }
-.hero-buttons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 8px;
-}
-.button {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	height: 56px;
-	padding: 0 26px;
-	border-radius: var(--radius-pill);
-	font-weight: 600;
-	text-decoration: none;
-	transition: background-color 0.2s var(--ease);
-}
-.button-dark { background: var(--ink); color: #ffffff; }
-.button-dark:hover { background: var(--violet); }
-.button-light { background: var(--paper); color: var(--ink); }
-.button-light:hover { background: #f6fda8; }
-
 .hero-formulas {
 	flex: 1 1 440px;
 	min-width: 0;
