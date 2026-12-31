@@ -8,6 +8,7 @@ import type { RefObject } from 'preact';
 import type { ValidationError } from '@core/types';
 import { keepCursorVisible } from '@ui/editor/cursorVisibility';
 import { editorTheme } from '@ui/editor/editorTheme';
+import { indentGuides } from '@ui/editor/indentGuides';
 import { jsonHighlight } from '@ui/editor/jsonHighlight';
 import { markProblems } from '@ui/editor/problemMarks';
 import { referenceCompletion } from '@ui/editor/referenceCompletion';
@@ -45,6 +46,7 @@ export function JsonEditor({ value, onChange, errors, onRename, viewRef }: JsonE
 				json(),
 				editorTheme,
 				jsonHighlight,
+				indentGuides,
 				searchPanel(onRename),
 				followUndoneRenames(rename => sendToPlugin({ type: 'RENAME_VARIABLE', rename })),
 				valueGutter,

@@ -19,10 +19,14 @@ const COLOR = {
 	// Translucent, because an opaque line would hide the selection drawn beneath it.
 	activeLine: 'rgba(140, 200, 255, 0.09)',
 	occurrence: 'rgba(255, 255, 255, 0.16)',
+	indentGuide: 'rgba(255, 255, 255, 0.14)',
 	match: 'rgba(255, 205, 41, 0.35)',
 	currentMatch: '#ffcd29',
 	onCurrentMatch: '#1e1e1e',
 } as const;
+
+/** Where CodeMirror starts the text of a line. */
+const LINE_PADDING_LEFT = '6px';
 
 /** The longest value text and the padding around it. */
 const VALUE_COLUMN_MAX_WIDTH = '160px';
@@ -45,6 +49,12 @@ const layout = {
 	'.cm-gutters': { backgroundColor: COLOR.background, color: COLOR.gutter, border: 'none' },
 	'.cm-activeLine, .cm-activeLineGutter': { backgroundColor: COLOR.activeLine },
 	'.cm-activeLineGutter': { color: COLOR.text },
+	'.cm-indent-guides': {
+		backgroundImage: `repeating-linear-gradient(to right, ${COLOR.indentGuide} 0 1px, transparent 1px var(--indent-step))`,
+		backgroundPosition: `${LINE_PADDING_LEFT} 0`,
+		backgroundSize: 'var(--indent-width) 100%',
+		backgroundRepeat: 'no-repeat',
+	},
 	'.cm-placeholder': { color: COLOR.muted },
 	'.cm-foldPlaceholder': { backgroundColor: COLOR.surface, border: 'none', color: COLOR.muted },
 	'&.cm-focused .cm-matchingBracket, .cm-selectionMatch': { backgroundColor: COLOR.occurrence },
