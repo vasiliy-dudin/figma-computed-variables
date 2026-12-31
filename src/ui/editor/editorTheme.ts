@@ -6,6 +6,7 @@ import { HIGHLIGHT_CLASS } from './jsonHighlight';
 const COLOR = {
 	background: '#1e1e1e',
 	surface: '#2c2c2c',
+	border: '#4d4d4d',
 	text: '#ffffff',
 	muted: '#b8b8b8',
 	gutter: '#8f8f8f',
@@ -14,6 +15,7 @@ const COLOR = {
 	colorFunction: '#d3b0ff',
 	error: '#ff8f7d',
 	selection: '#3f5f8f',
+	activeOption: '#0a6dc2',
 	// Translucent, because an opaque line would hide the selection drawn beneath it.
 	activeLine: 'rgba(140, 200, 255, 0.09)',
 	occurrence: 'rgba(255, 255, 255, 0.16)',
@@ -58,7 +60,64 @@ const tokens = {
 	'.cm-searchMatch-selected': { backgroundColor: COLOR.currentMatch },
 	// After the token colours, which are hard to read on this yellow.
 	'.cm-searchMatch-selected, .cm-searchMatch-selected *': { color: COLOR.onCurrentMatch },
+	'.cm-lintRange-error': {
+		backgroundImage: 'none',
+		textDecoration: `underline wavy ${COLOR.error}`,
+		textUnderlineOffset: '3px',
+	},
+};
+
+const values = {
+	'.cm-value-gutter .cm-gutterElement': { padding: '0 12px 0 8px' },
+	'.cm-value': { display: 'flex', minHeight: '1lh', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', color: COLOR.muted },
+	'.cm-value-missing': { color: COLOR.error },
+	'.cm-value-text': { maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+	'.cm-swatch': {
+		display: 'inline-block',
+		flexShrink: '0',
+		width: '12px',
+		height: '12px',
+		borderRadius: '3px',
+		boxShadow: 'inset 0 0 0 1px rgba(128, 128, 128, 0.6)',
+		background:
+			'linear-gradient(var(--swatch-color), var(--swatch-color)), repeating-conic-gradient(#cfcfcf 0 25%, #ffffff 0 50%) 0 0 / 6px 6px',
+	},
+	// A narrow window keeps the room for the text: the square is enough there.
+	'@media (max-width: 480px)': { '.cm-value-color-text': { display: 'none' } },
+};
+
+const tooltips = {
+	'.cm-tooltip': {
+		overflow: 'hidden',
+		border: `1px solid ${COLOR.border}`,
+		borderRadius: '8px',
+		backgroundColor: COLOR.surface,
+		color: COLOR.text,
+		boxShadow: 'var(--box-shadow-menu)',
+	},
+	'.cm-tooltip.cm-tooltip-autocomplete > ul': { padding: '4px', maxHeight: '220px', fontFamily: 'var(--font-family)' },
+	'.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+		display: 'flex',
+		alignItems: 'center',
+		gap: '8px',
+		padding: '4px 8px',
+		borderRadius: '4px',
+		lineHeight: 'var(--line-height-base)',
+	},
+	'.cm-tooltip-autocomplete ul li[aria-selected]': { background: COLOR.activeOption, color: COLOR.text },
+	'.cm-completionLabel': { flex: '1' },
+	'.cm-completionMatchedText': { textDecoration: 'none', fontWeight: 'var(--font-weight-bold)' },
+	'.cm-completionDetail': { marginLeft: '16px', fontStyle: 'normal', color: 'inherit', opacity: '0.75' },
+	'.cm-diagnostic': { maxWidth: '360px', padding: '8px 12px', border: 'none', fontFamily: 'var(--font-family)' },
+	'.cm-diagnosticAction': {
+		display: 'block',
+		margin: '8px 0 0',
+		padding: '0 8px',
+		border: `1px solid ${COLOR.border}`,
+		borderRadius: 'var(--border-radius-6)',
+		backgroundColor: 'transparent',
+	},
 };
 
 /** The look of the JSON field, the same in Figma's light and dark themes. */
-export const editorTheme = EditorView.theme({ ...layout, ...tokens }, { dark: true });
+export const editorTheme = EditorView.theme({ ...layout, ...tokens, ...values, ...tooltips }, { dark: true });

@@ -1,7 +1,8 @@
 import { h } from 'preact';
 import { useMemo } from 'preact/hooks';
-import { IconWarning16 } from '@create-figma-plugin/ui';
+import { Button, IconWarning16 } from '@create-figma-plugin/ui';
 import { ValidationError } from '@core/types';
+import { fixLabel } from '@ui/editor/problemMarks';
 import { findPositions, lineNumberAt, locateError } from '@ui/editor/tokenPositions';
 import type { TextRange } from '@ui/editor/tokenPositions';
 import { pluralize } from '@ui/pluralize';
@@ -12,10 +13,11 @@ interface ErrorDisplayProps {
 	/** Whether Apply waits for these errors, or can be tried again as it is. */
 	isApplyBlocked: boolean;
 	onShowInEditor: (range: TextRange) => void;
+	onFix: (range: TextRange, replacement: string) => void;
 }
 
 /** Problems in the JSON, or from the last Apply or Import. A click shows the place in the editor. */
-export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor }: ErrorDisplayProps) {
+export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor, onFix }: ErrorDisplayProps) {
 	const positions = useMemo(() => findPositions(jsonText), [jsonText]);
 	const count = pluralize(errors.length, 'problem');
 
@@ -25,6 +27,7 @@ export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor 
 			<ul class="problems-list">
 				{errors.map((error, i) => {
 					const range = locateError(error, positions, jsonText);
+					const fix = range && fixLabel(error);
 					const place = describePlace(error, range && lineNumberAt(jsonText, range.from));
 					return (
 						<li key={i} class="problem-row">
@@ -35,6 +38,7 @@ export function ErrorDisplay({ errors, jsonText, isApplyBlocked, onShowInEditor 
 									{place && <span class="problem-place">{place}</span>}
 								</span>
 							</button>
+							{fix && <Button secondary onClick={() => onFix(range, error.replacement ?? '')}>{fix}</Button>}
 						</li>
 					);
 				})}

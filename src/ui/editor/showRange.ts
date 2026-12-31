@@ -9,3 +9,9 @@ export function showRange(view: EditorView, { from, to }: TextRange): void {
 	});
 	view.focus();
 }
+
+/** Replaces the range as if the user had typed it, so undo works, and shows the result. */
+export function replaceRange(view: EditorView, { from, to }: TextRange, text: string): void {
+	view.dispatch({ changes: { from, to, insert: text }, userEvent: 'input' });
+	showRange(view, { from, to: from + text.length });
+}

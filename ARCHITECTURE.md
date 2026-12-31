@@ -53,6 +53,12 @@ src/
 │   │   ├── searchMatches.ts  # Match count next to the search field
 │   │   ├── tokenPositions.ts # Where an error's token is written in the text
 │   │   ├── showRange.ts      # Selects or replaces a place and scrolls to it
+│   │   ├── problemMarks.ts   # Underlines errors and offers "Change to …"
+│   │   ├── tokenModel.ts     # Tokens in the text and their computed values
+│   │   ├── valueGutter.ts    # Column on the right with computed values
+│   │   ├── valueLabel.ts     # Text and colour square of one computed value
+│   │   ├── referenceCompletion.ts # Token suggestions after "{"
+│   │   └── cursorVisibility.ts # Keeps the typed line in view when the editor shrinks
 │   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
 │       ├── JsonEditor.tsx
@@ -75,6 +81,7 @@ src/
 │   ├── arithmeticTokens.ts # Its tokenizer: numbers, {references}, Math.*, operators, units
 │   ├── amountProblem.ts # What is wrong with a colour function amount, and its repair
 │   ├── references.ts    # References that can be written, closest one to a misspelling
+│   ├── computedValues.ts # Computed value of every token, for the editor
 │   ├── amountExpression.ts # Colour function amounts written as arithmetic
 │   ├── alphaIntent.ts   # What an alpha() token asks Figma for (target, opacity)
 │   ├── tokenUtils.ts    # Token map, counting utilities

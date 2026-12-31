@@ -14,7 +14,7 @@ import { EmptyState } from "@ui/components/EmptyState";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
 import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
-import { showRange } from "@ui/editor/showRange";
+import { replaceRange, showRange } from "@ui/editor/showRange";
 import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
 import { useAutosave } from "@ui/useAutosave";
 import { useToast } from "@ui/useToast";
@@ -170,7 +170,7 @@ function App() {
 			<Header onFind={isEditorEmpty ? undefined : () => withEditor(openSearchPanel)} />
 
 			<div class="layout-fill">
-				<JsonEditor value={jsonText} onChange={setJsonText} viewRef={editorViewRef} />
+				<JsonEditor value={jsonText} onChange={setJsonText} errors={errors} viewRef={editorViewRef} />
 			</div>
 
 			{errors.length > 0 && (
@@ -179,6 +179,7 @@ function App() {
 					jsonText={jsonText}
 					isApplyBlocked={validationErrors.length > 0}
 					onShowInEditor={range => withEditor(view => showRange(view, range))}
+					onFix={(range, replacement) => withEditor(view => replaceRange(view, range, replacement))}
 				/>
 			)}
 

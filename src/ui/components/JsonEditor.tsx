@@ -5,18 +5,25 @@ import { keymap } from '@codemirror/view';
 import { json } from '@codemirror/lang-json';
 import { EditorState, Transaction } from '@codemirror/state';
 import type { RefObject } from 'preact';
+import type { ValidationError } from '@core/types';
+import { keepCursorVisible } from '@ui/editor/cursorVisibility';
 import { editorTheme } from '@ui/editor/editorTheme';
 import { jsonHighlight } from '@ui/editor/jsonHighlight';
+import { markProblems } from '@ui/editor/problemMarks';
+import { referenceCompletion } from '@ui/editor/referenceCompletion';
 import { searchPanel } from '@ui/editor/searchPanel';
+import { valueGutter } from '@ui/editor/valueGutter';
 
 interface JsonEditorProps {
 	value: string;
 	onChange: (value: string) => void;
+	/** Underlined in the text. Must stay the same array until the errors change. */
+	errors: ValidationError[];
 	/** Filled with the editor, so that buttons outside it can open search or show a line. */
 	viewRef: RefObject<EditorView | null>;
 }
 
-export function JsonEditor({ value, onChange, viewRef }: JsonEditorProps) {
+export function JsonEditor({ value, onChange, errors, viewRef }: JsonEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -30,6 +37,9 @@ export function JsonEditor({ value, onChange, viewRef }: JsonEditorProps) {
 				editorTheme,
 				jsonHighlight,
 				searchPanel,
+				valueGutter,
+				referenceCompletion,
+				keepCursorVisible(),
 				keymap.of([
 					{
 						key: 'Tab',
@@ -124,6 +134,11 @@ export function JsonEditor({ value, onChange, viewRef }: JsonEditorProps) {
 			});
 		}
 	}, [value]);
+
+	// After the sync above, so that the errors are placed in the text they describe.
+	useEffect(() => {
+		if (viewRef.current) markProblems(viewRef.current, errors);
+	}, [errors]);
 
 	return <div ref={editorRef} class="editor-container" />;
 }
