@@ -1,6 +1,5 @@
 import { h } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { openSearchPanel } from "@codemirror/search";
 import type { EditorView } from "@codemirror/view";
 import { JsonEditor } from "@ui/components/JsonEditor";
 import { Toolbar } from "@ui/components/Toolbar";
@@ -16,6 +15,7 @@ import { StarterHint } from "@ui/components/StarterHint";
 import { ResizeHandle } from "@ui/components/ResizeHandle";
 import { StorageErrorBanner } from "@ui/components/StorageErrorBanner";
 import { Toast } from "@ui/components/Toast";
+import { toggleSearchPanel } from "@ui/editor/searchPanel";
 import { replaceRange, showRange } from "@ui/editor/showRange";
 import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
 import type { RenameTarget } from "@ui/editor/tokenRename";
@@ -44,6 +44,7 @@ function App() {
 	// Set while the start screen is offered.
 	const [startVariableCount, setStartVariableCount] = useState<number | null>(null);
 	const [isStarterHintOpen, setIsStarterHintOpen] = useState(false);
+	const [isSearchOpen, setIsSearchOpen] = useState(false);
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 	const [toast, showToast] = useToast();
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
@@ -187,13 +188,21 @@ function App() {
 	return (
 		<div class="layout-column">
 			<Header
-				onFind={isEditorEmpty ? undefined : () => withEditor(openSearchPanel)}
+				onToggleSearch={() => withEditor(toggleSearchPanel)}
+				isSearchOpen={isSearchOpen}
 				isEditorEmpty={isEditorEmpty}
 				onLoadExample={handleLoadExample}
 			/>
 
 			<div class="layout-fill">
-				<JsonEditor value={jsonText} onChange={setJsonText} errors={errors} onRename={setRenameTarget} viewRef={editorViewRef} />
+				<JsonEditor
+					value={jsonText}
+					onChange={setJsonText}
+					errors={errors}
+					onRename={setRenameTarget}
+					onSearchOpenChange={setIsSearchOpen}
+					viewRef={editorViewRef}
+				/>
 			</div>
 
 			{errors.length > 0 && (

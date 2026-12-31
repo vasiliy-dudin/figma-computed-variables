@@ -28,11 +28,13 @@ interface JsonEditorProps {
 	errors: ValidationError[];
 	/** Asked for from the search panel. Only the first one is used, so it must not depend on later state. */
 	onRename: (target: RenameTarget) => void;
+	/** Only the first one is used, like onRename. */
+	onSearchOpenChange: (isOpen: boolean) => void;
 	/** Filled with the editor, so that buttons outside it can open search or show a line. */
 	viewRef: RefObject<EditorView | null>;
 }
 
-export function JsonEditor({ value, onChange, errors, onRename, viewRef }: JsonEditorProps) {
+export function JsonEditor({ value, onChange, errors, onRename, onSearchOpenChange, viewRef }: JsonEditorProps) {
 	const editorRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -47,7 +49,7 @@ export function JsonEditor({ value, onChange, errors, onRename, viewRef }: JsonE
 				editorTheme,
 				jsonHighlight,
 				indentGuides,
-				searchPanel(onRename),
+				searchPanel({ onRename, onOpenChange: onSearchOpenChange }),
 				followUndoneRenames(rename => sendToPlugin({ type: 'RENAME_VARIABLE', rename })),
 				valueGutter,
 				stableWidth,

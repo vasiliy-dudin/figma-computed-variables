@@ -1,8 +1,7 @@
 import { h } from 'preact';
-import { Button, Checkbox, IconButton, IconClose16, Textbox } from '@create-figma-plugin/ui';
+import { Button, Checkbox, Textbox } from '@create-figma-plugin/ui';
 import {
 	SearchQuery,
-	closeSearchPanel,
 	findNext,
 	findPrevious,
 	getSearchQuery,
@@ -74,9 +73,6 @@ export function SearchPanel({ view, onRename }: SearchPanelProps) {
 				<span class="search-count" aria-live="polite">{matchLabel(query, matches)}</span>
 				<Button secondary disabled={hasNoMatches} onClick={() => findPrevious(view)}>Previous</Button>
 				<Button secondary disabled={hasNoMatches} onClick={() => findNext(view)}>Next</Button>
-				<IconButton aria-label="Close" title="Close" onClick={() => closeSearchPanel(view)}>
-					<IconClose16 />
-				</IconButton>
 			</div>
 			<div class="search-row">
 				<label class="search-label" for="search-replace">Replace with</label>

@@ -1,6 +1,6 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
-import { Button, IconChevronDown16 } from '@create-figma-plugin/ui';
+import { Button, IconButton, IconChevronDown16, IconClose16 } from '@create-figma-plugin/ui';
 import type { ExampleOptions } from '@core/constants';
 import { DocsDropdown } from './DocsDropdown';
 import { ExampleConfigModal } from './ExampleConfigModal';
@@ -8,16 +8,18 @@ import { ExampleConfigModal } from './ExampleConfigModal';
 const ISSUES_URL = 'https://github.com/vasiliy-dudin/figma-computed-variables/issues';
 
 interface HeaderProps {
-	/** Left out while there is no text to search in. */
-	onFind?: () => void;
+	onToggleSearch: () => void;
+	isSearchOpen: boolean;
 	isEditorEmpty: boolean;
 	onLoadExample: (options: ExampleOptions) => void;
 }
 
 /** Row above the editor: search for the text below it, and help, away from the resize corner. */
-export function Header({ onFind, isEditorEmpty, onLoadExample }: HeaderProps) {
+export function Header({ onToggleSearch, isSearchOpen, isEditorEmpty, onLoadExample }: HeaderProps) {
 	const [isHelpOpen, setIsHelpOpen] = useState(false);
 	const [isExampleOpen, setIsExampleOpen] = useState(false);
+	// Clearing the text while the panel is open must leave a way to close it.
+	const canToggleSearch = !isEditorEmpty || isSearchOpen;
 
 	function handleOpenExample(): void {
 		setIsHelpOpen(false);
@@ -31,7 +33,14 @@ export function Header({ onFind, isEditorEmpty, onLoadExample }: HeaderProps) {
 
 	return (
 		<div class="header">
-			{onFind && <Button onClick={onFind} secondary>Find and replace</Button>}
+			{canToggleSearch && (
+				<Button aria-expanded={isSearchOpen} onClick={onToggleSearch} secondary>Find and replace</Button>
+			)}
+			{isSearchOpen && (
+				<IconButton aria-label="Close find and replace" title="Close" onClick={onToggleSearch}>
+					<IconClose16 />
+				</IconButton>
+			)}
 			<div class="header-help">
 				<div class="position-relative">
 					<Button onClick={() => setIsHelpOpen(true)} secondary>
