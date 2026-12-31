@@ -7,6 +7,9 @@ import { tokenModel } from './tokenModel';
 import { createSwatch, labelFor } from './valueLabel';
 import type { ValueLabel } from './valueLabel';
 
+/** A colour square is about as wide as two characters. */
+const SWATCH_CHARACTERS = 2;
+
 class ValueMarker extends GutterMarker {
 	constructor(readonly label: ValueLabel) {
 		super();
@@ -14,6 +17,10 @@ class ValueMarker extends GutterMarker {
 
 	eq(other: ValueMarker): boolean {
 		return JSON.stringify(this.label) === JSON.stringify(other.label);
+	}
+
+	get characters(): number {
+		return this.label.color ? SWATCH_CHARACTERS : this.label.text.length;
 	}
 
 	toDOM(): HTMLElement {
@@ -33,7 +40,7 @@ function createText(text: string): HTMLElement {
 	return dom;
 }
 
-function buildMarkers(state: EditorState): RangeSet<GutterMarker> {
+function buildMarkers(state: EditorState): RangeSet<ValueMarker> {
 	const { paths } = findPositions(state.doc.toString());
 	const labelsByLine = new Map<number, ValueLabel[]>();
 	for (const computed of state.field(tokenModel).values) {
@@ -51,7 +58,7 @@ function buildMarkers(state: EditorState): RangeSet<GutterMarker> {
 	return RangeSet.of(markers, true);
 }
 
-const valueMarkers = StateField.define<RangeSet<GutterMarker>>({
+const valueMarkers = StateField.define<RangeSet<ValueMarker>>({
 	create: buildMarkers,
 	update(markers, transaction) {
 		if (!transaction.docChanged) return markers;
@@ -60,9 +67,24 @@ const valueMarkers = StateField.define<RangeSet<GutterMarker>>({
 	},
 });
 
+function widestMarker(state: EditorState): ValueMarker {
+	let widest = new ValueMarker({ text: '' });
+	state.field(valueMarkers).between(0, state.doc.length, (_from, _to, marker) => {
+		if (marker.characters > widest.characters) widest = marker;
+	});
+	return widest;
+}
+
 /** A column on the right with what each value comes to. */
 export const valueGutter: Extension = [
 	tokenModel,
 	valueMarkers,
-	gutter({ class: 'cm-value-gutter', side: 'after', markers: view => view.state.field(valueMarkers) }),
+	gutter({
+		class: 'cm-value-gutter',
+		side: 'after',
+		markers: view => view.state.field(valueMarkers),
+		// Holds the column's width, which would otherwise follow the values on screen.
+		initialSpacer: view => widestMarker(view.state),
+		updateSpacer: (spacer, update) => (update.docChanged ? widestMarker(update.state) : spacer),
+	}),
 ];

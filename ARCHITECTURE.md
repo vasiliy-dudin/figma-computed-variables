@@ -57,6 +57,7 @@ src/
 │   │   ├── tokenRename.ts    # Renames a token and its references; undo renames the variable back
 │   │   ├── problemMarks.ts   # Underlines errors and offers "Change to …"
 │   │   ├── tokenModel.ts     # Tokens in the text and their computed values
+│   │   ├── stableWidth.ts    # Keeps the horizontal scrollbar the same size while scrolling
 │   │   ├── valueGutter.ts    # Column on the right with computed values
 │   │   ├── valueLabel.ts     # Text and colour square of one computed value
 │   │   ├── referenceCompletion.ts # Token suggestions after "{"

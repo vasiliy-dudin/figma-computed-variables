@@ -12,6 +12,7 @@ import { jsonHighlight } from '@ui/editor/jsonHighlight';
 import { markProblems } from '@ui/editor/problemMarks';
 import { referenceCompletion } from '@ui/editor/referenceCompletion';
 import { searchPanel } from '@ui/editor/searchPanel';
+import { stableWidth } from '@ui/editor/stableWidth';
 import { followUndoneRenames } from '@ui/editor/tokenRename';
 import type { RenameTarget } from '@ui/editor/tokenRename';
 import { valueGutter } from '@ui/editor/valueGutter';
@@ -47,6 +48,7 @@ export function JsonEditor({ value, onChange, errors, onRename, viewRef }: JsonE
 				searchPanel(onRename),
 				followUndoneRenames(rename => sendToPlugin({ type: 'RENAME_VARIABLE', rename })),
 				valueGutter,
+				stableWidth,
 				referenceCompletion,
 				keepCursorVisible(),
 				keymap.of([
