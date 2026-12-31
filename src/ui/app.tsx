@@ -20,12 +20,12 @@ import { replaceRange, showRange } from "@ui/editor/showRange";
 import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
 import type { RenameTarget } from "@ui/editor/tokenRename";
 import { useAutosave } from "@ui/useAutosave";
+import { useExampleModal } from "@ui/useExampleModal";
 import { useToast } from "@ui/useToast";
 import { useTokenStats } from "@ui/useTokenStats";
 import { validateText } from "@ui/validateText";
-import { generateExampleJSON } from "@core/constants";
-import type { ExampleOptions } from "@core/constants";
-import { STARTER_EXAMPLE } from "@core/starterExample";
+import { createStarterExample } from "@core/starterExample";
+import type { ExampleOptions } from "@core/starterExample";
 import type { ValidationError } from "@core/types";
 import { sendToPlugin, onPluginMessage } from "@ui/messaging";
 import type { ApplyStatus } from "@core/messages";
@@ -53,6 +53,7 @@ function App() {
 	const [autosave, isSaved] = useAutosave(jsonText, handleAutosave);
 	const errors = useMemo(() => [...validationErrors, ...actionErrors], [validationErrors, actionErrors]);
 	const isEditorEmpty = jsonText.trim() === '';
+	const [exampleModal, openExampleModal] = useExampleModal(isEditorEmpty, handleLoadExample);
 
 	useEffect(() => {
 		return onPluginMessage((msg) => {
@@ -143,12 +144,7 @@ function App() {
 	}
 
 	function handleLoadExample(options: ExampleOptions): void {
-		setJsonText(JSON.stringify(generateExampleJSON(options), null, 2));
-		setIsStarterHintOpen(false);
-	}
-
-	function handleStartWithExample(): void {
-		setJsonText(JSON.stringify(STARTER_EXAMPLE, null, 2));
+		setJsonText(JSON.stringify(createStarterExample(options), null, 2));
 		setIsStarterHintOpen(true);
 	}
 
@@ -177,9 +173,10 @@ function App() {
 				<EmptyState
 					variableCount={startVariableCount}
 					onImport={handleImport}
-					onStartWithExample={handleStartWithExample}
+					onStartWithExample={openExampleModal}
 					onStartFromScratch={() => setStartVariableCount(null)}
 				/>
+				{exampleModal}
 				<ResizeHandle />
 			</div>
 		);
@@ -191,7 +188,6 @@ function App() {
 				onToggleSearch={() => withEditor(toggleSearchPanel)}
 				isSearchOpen={isSearchOpen}
 				isEditorEmpty={isEditorEmpty}
-				onLoadExample={handleLoadExample}
 			/>
 
 			<div class="layout-fill">
@@ -224,7 +220,7 @@ function App() {
 			<Toolbar
 				onImport={handleImport}
 				onApply={handleApply}
-				onLoadExample={handleStartWithExample}
+				onLoadExample={openExampleModal}
 				hasErrors={validationErrors.length > 0}
 				isEmpty={isEditorEmpty}
 				applyStatus={applyStatus}
@@ -238,6 +234,8 @@ function App() {
 				onRenamed={handleRenamed}
 				onUndoFailed={showActionError}
 			/>
+
+			{exampleModal}
 
 			<Toast toast={toast} />
 

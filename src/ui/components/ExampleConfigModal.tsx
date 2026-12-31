@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Button, Checkbox, Modal, RadioButtons, Stack } from '@create-figma-plugin/ui';
-import type { ExampleOptions } from '@core/constants';
+import type { ExampleOptions } from '@core/starterExample';
 
 type ModeCount = ExampleOptions['modeCount'];
 
@@ -12,13 +12,12 @@ const MODE_OPTIONS: { value: ModeCount; children: string }[] = [
 
 interface ExampleConfigModalProps {
 	open: boolean;
-	/** The editor has text, which the example would replace. */
-	isReplacing: boolean;
 	onClose: () => void;
 	onConfirm: (options: ExampleOptions) => void;
 }
 
-export function ExampleConfigModal({ open, isReplacing, onClose, onConfirm }: ExampleConfigModalProps) {
+/** Settings of the example. Offered only while the editor is empty, so that it never replaces any text. */
+export function ExampleConfigModal({ open, onClose, onConfirm }: ExampleConfigModalProps) {
 	const [modeCount, setModeCount] = useState<ModeCount>('1');
 	const [includeDescription, setIncludeDescription] = useState(false);
 	const [includeScope, setIncludeScope] = useState(false);
@@ -44,15 +43,13 @@ export function ExampleConfigModal({ open, isReplacing, onClose, onConfirm }: Ex
 	return (
 		<Modal
 			open={open}
-			title="Load a bigger example"
+			title="Set up the example"
 			onCloseButtonClick={onClose}
 			onEscapeKeyDown={onClose}
 			onOverlayClick={onClose}
 		>
 			<div class="modal-body">
 				<Stack space="medium">
-					{isReplacing && <p class="modal-note">This replaces everything in the editor. Copy the JSON first if you need it.</p>}
-
 					<div class="section-label">Modes</div>
 					<RadioButtons options={MODE_OPTIONS} value={modeCount} onValueChange={handleModeChange} />
 
@@ -66,7 +63,7 @@ export function ExampleConfigModal({ open, isReplacing, onClose, onConfirm }: Ex
 
 					<div class="modal-actions">
 						<Button secondary onClick={onClose}>Cancel</Button>
-						<Button onClick={handleConfirm}>{isReplacing ? 'Replace' : 'Load example'}</Button>
+						<Button onClick={handleConfirm}>Load example</Button>
 					</div>
 				</Stack>
 			</div>

@@ -46,6 +46,7 @@ src/
 │   ├── app.network.tsx   # Networker configuration
 │   ├── ui.ts             # UI initialization
 │   ├── autosave.ts       # When the editor text is saved (delay, retry after a failure)
+│   ├── useExampleModal.tsx # Settings of the starter example, kept across the first screen and the editor
 │   ├── useTokenStats.ts  # Token and collection counts for the footer
 │   ├── useAutosave.ts    # Connects autosave.ts to the editor text and window focus
 │   ├── editor/           # CodeMirror extensions and helpers
@@ -67,6 +68,7 @@ src/
 │   ├── validateText.ts   # Editor text → tokens or errors
 │   └── components/       # Preact components
 │       ├── EmptyState.tsx   # First screen of a file without saved JSON
+│       ├── ExampleConfigModal.tsx # Settings of the starter example
 │       ├── StarterHint.tsx  # What to try in the starter example
 │       ├── JsonEditor.tsx
 │       ├── SearchPanel.tsx

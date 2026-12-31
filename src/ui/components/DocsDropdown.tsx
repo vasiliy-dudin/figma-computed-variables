@@ -19,10 +19,9 @@ interface DocsDropdownProps {
 	/** Holds the Help button and this menu. Clicks inside it do not close the menu: the button does that itself. */
 	anchorRef: RefObject<HTMLElement | null>;
 	onClose: () => void;
-	onLoadExample: () => void;
 }
 
-export function DocsDropdown({ isOpen, anchorRef, onClose, onLoadExample }: DocsDropdownProps) {
+export function DocsDropdown({ isOpen, anchorRef, onClose }: DocsDropdownProps) {
 	useEffect(() => {
 		if (!isOpen) return;
 
@@ -61,9 +60,6 @@ export function DocsDropdown({ isOpen, anchorRef, onClose, onLoadExample }: Docs
 					{link.label}
 				</a>
 			))}
-			<button type="button" class={`${menuStyles.optionValue} docs-menu-link`} onClick={onLoadExample}>
-				Load a bigger example…
-			</button>
 		</div>
 	);
 }

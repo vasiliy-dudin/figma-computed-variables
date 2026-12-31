@@ -3,9 +3,10 @@ import { validate, validateSchema } from '../validator.ts';
 import { createTokenMap, flattenTokenGroup } from '../tokenUtils.ts';
 import { resolveToken } from '../resolver.ts';
 import { resolveAlphaIntent } from '../alphaIntent.ts';
-import { generateExampleJSON, type ExampleOptions } from '../constants.ts';
+import type { ExampleOptions } from '../starterExample.ts';
 import type { AlphaIntent, ResolvedValue, Token, TokenJSON, TokenMap, ValidationError } from '../types';
 import { COLOR_CASES, DOCS_EXAMPLES, ERROR_CASES, MATH_CASES, STRING_CASES } from './regressionCorpus.ts';
+import { generateExampleJSON } from './fullExampleTokens.ts';
 import { EXAMPLE_TOKEN_JSON } from './legacyExampleTokens.ts';
 
 // A scalar $value resolves the same in every mode; this name only labels it in the snapshot.

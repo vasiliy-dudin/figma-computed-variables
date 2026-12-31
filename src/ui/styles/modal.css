@@ -7,10 +7,6 @@
 	margin: 0 0 var(--space-16);
 }
 
-.modal-note {
-	margin: 0;
-}
-
 .modal-label {
 	display: block;
 	margin-bottom: var(--space-4);

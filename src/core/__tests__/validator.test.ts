@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { validate } from '../validator.ts';
-import { generateExampleJSON } from '../constants.ts';
-import { STARTER_EXAMPLE } from '../starterExample.ts';
+import { createStarterExample } from '../starterExample.ts';
 import type { TokenJSON } from '../types';
+import { generateExampleJSON } from './fullExampleTokens.ts';
 import { EXAMPLE_TOKEN_JSON } from './legacyExampleTokens.ts';
 
 // --- Valid fixtures ---
@@ -63,17 +63,13 @@ describe('validate — valid inputs', () => {
 		expect(result.valid).toBe(true);
 	});
 
-	it('returns valid for the starter example', () => {
-		expect(validate(STARTER_EXAMPLE).valid).toBe(true);
-	});
-
-	it('returns valid for generateExampleJSON output (all option combinations)', () => {
+	it('returns valid for the starter and the full example (all option combinations)', () => {
 		for (const modeCount of ['1', '2'] as const) {
 			for (const includeDescription of [false, true]) {
 				for (const includeScope of [false, true]) {
-					const json = generateExampleJSON({ modeCount, includeDescription, includeScope });
-					const result = validate(json);
-					expect(result.valid).toBe(true);
+					const options = { modeCount, includeDescription, includeScope };
+					expect(validate(createStarterExample(options)).valid).toBe(true);
+					expect(validate(generateExampleJSON(options)).valid).toBe(true);
 				}
 			}
 		}
