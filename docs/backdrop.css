@@ -8,7 +8,7 @@
 	z-index: -1;
 	overflow: hidden;
 	pointer-events: none;
-	background: linear-gradient(168deg, #edf2b6, #e1eca0 55%, #d3e48f);
+	background: linear-gradient(168deg, #eef79c, #def98c 55%, #ccfe7a);
 }
 .blob {
 	position: absolute;
@@ -20,14 +20,15 @@
 	border-radius: 50%;
 	filter: blur(var(--blur));
 }
-.blob-lime { background: #c8e48e; }
-.blob-green { background: #b5d582; border-radius: 46% 54% 40% 60%; }
-.blob-yellow { background: #f5e698; }
+.blob-lime { background: #cbfe78; }
+.blob-green { background: #bcfe64; border-radius: 46% 54% 40% 60%; }
+.blob-yellow { background: #f1f794; }
 .grain {
 	position: absolute;
 	inset: 0;
-	background: url("grain.png") 0 0 / 240px;
-	/* The noise is neutral gray, so blending tints it with the color under it. */
-	mix-blend-mode: overlay;
-	opacity: 0.75;
+	background: url("grain.png") 0 0 / 160px;
 }
+/* The noise is neutral gray, so blending tints it with the color under it. Overlay changes
+   only the saturation of such light colors, so a faint second layer adds the dark specks. */
+.grain-tint { mix-blend-mode: overlay; opacity: 0.5; }
+.grain-shade { mix-blend-mode: hard-light; opacity: 0.12; }
