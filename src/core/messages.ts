@@ -27,6 +27,7 @@ export type PluginToUIMessage =
 	| { type: 'IMPORT_ERROR'; error: string }
 	| { type: 'APPLY_SUCCESS'; preservedComposedColors: number; rejectedComposedColors: number }
 	| { type: 'APPLY_ERROR'; errors: ValidationError[] }
+	| { type: 'SAVE_SUCCESS' }
 	| { type: 'SAVE_ERROR' }
 	| { type: 'RENAME_SUCCESS' }
 	| { type: 'RENAME_ERROR'; error: string }

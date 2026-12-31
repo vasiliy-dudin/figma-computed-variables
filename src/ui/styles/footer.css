@@ -1,4 +1,7 @@
 .footer {
+	display: flex;
+	align-items: center;
+	gap: var(--space-12);
 	border-top: 1px solid var(--figma-color-border);
 	background: var(--figma-color-bg-secondary);
 	/* Keeps its height with no text, so that the buttons above stay away from the resize corner. */
@@ -7,4 +10,10 @@
 	font-size: var(--font-size-12);
 	color: var(--figma-color-text-secondary);
 	flex-shrink: 0;
+}
+
+.footer-saved {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
 }

@@ -4,10 +4,12 @@ import type { Autosave } from '@ui/autosave';
 
 /**
  * Autosave the text after changes and when the plugin window loses focus; returns the autosave to
- * report loads and failures to. Only the first onSave is used, so it must not depend on later state.
+ * report loads and answers to, and whether the current text is stored. Only the first onSave is
+ * used, so it must not depend on later state.
  */
-export function useAutosave(text: string, onSave: (text: string) => void): Autosave {
-	const [autosave] = useState(() => createAutosave(onSave));
+export function useAutosave(text: string, onSave: (text: string) => void): [Autosave, boolean] {
+	const [isSaved, setIsSaved] = useState(false);
+	const [autosave] = useState(() => createAutosave(onSave, setIsSaved));
 
 	useEffect(() => {
 		autosave.textChanged(text);
@@ -20,5 +22,5 @@ export function useAutosave(text: string, onSave: (text: string) => void): Autos
 		return () => window.removeEventListener('blur', autosave.saveNow);
 	}, []);
 
-	return autosave;
+	return [autosave, isSaved];
 }

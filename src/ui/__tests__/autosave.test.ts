@@ -5,6 +5,7 @@ import type { Autosave } from '../autosave';
 
 describe('createAutosave', () => {
 	let onSave: Mock<(text: string) => void>;
+	let onSavedChange: Mock<(isSaved: boolean) => void>;
 	let autosave: Autosave;
 
 	function savedTexts(): string[] {
@@ -14,7 +15,8 @@ describe('createAutosave', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		onSave = vi.fn();
-		autosave = createAutosave(onSave);
+		onSavedChange = vi.fn();
+		autosave = createAutosave(onSave, onSavedChange);
 	});
 
 	afterEach(() => {
@@ -73,5 +75,34 @@ describe('createAutosave', () => {
 
 		autosave.saveNow();
 		expect(savedTexts()).toEqual(['a', 'a']);
+	});
+
+	it('reports a text as saved only after the answer', () => {
+		autosave.textChanged('a');
+		expect(onSavedChange).toHaveBeenLastCalledWith(false);
+		autosave.saveNow();
+		expect(onSavedChange).toHaveBeenLastCalledWith(false);
+		autosave.saveSucceeded();
+		expect(onSavedChange).toHaveBeenLastCalledWith(true);
+	});
+
+	it('waits for the newest save when two are on their way', () => {
+		autosave.textChanged('a');
+		autosave.saveNow();
+		autosave.textChanged('ab');
+		autosave.saveNow();
+		autosave.saveSucceeded();
+		expect(onSavedChange).toHaveBeenLastCalledWith(false);
+		autosave.saveSucceeded();
+		expect(onSavedChange).toHaveBeenLastCalledWith(true);
+	});
+
+	it('does not report a failed save as saved, but does report a loaded text', () => {
+		autosave.textChanged('a');
+		autosave.saveNow();
+		autosave.saveFailed();
+		expect(onSavedChange).toHaveBeenLastCalledWith(false);
+		autosave.textLoaded('b');
+		expect(onSavedChange).toHaveBeenLastCalledWith(true);
 	});
 });

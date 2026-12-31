@@ -163,6 +163,7 @@ describe('plugin messages — saving and loading', () => {
 
 		await firstRun.handleMessage({ type: 'SAVE_JSON', jsonText });
 		expect(sentOfType(firstRun.sent, 'SAVE_ERROR')).toHaveLength(0);
+		expect(sentOfType(firstRun.sent, 'SAVE_SUCCESS')).toHaveLength(1);
 		expect(storage.get(STORAGE_KEY)).toEqual({ jsonText });
 
 		const secondRun = await startPlugin();
@@ -198,6 +199,7 @@ describe('plugin messages — saving and loading', () => {
 
 		await handleMessage({ type: 'SAVE_JSON', jsonText: WRITTEN_TEXT });
 		expect(sentOfType(sent, 'SAVE_ERROR')).toHaveLength(1);
+		expect(sentOfType(sent, 'SAVE_SUCCESS')).toHaveLength(0);
 	});
 
 	it('reports a stored entry that cannot be read, in the editor and not the start screen', async () => {

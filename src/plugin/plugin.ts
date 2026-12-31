@@ -65,6 +65,7 @@ async function bootstrap() {
 				case 'SAVE_JSON': {
 					// Not validated: autosave must keep unfinished edits too.
 					await saveJSON(msg.jsonText);
+					sendToUI({ type: 'SAVE_SUCCESS' });
 					break;
 				}
 

@@ -51,7 +51,7 @@ function App() {
 	const [applyStatus, setApplyStatus] = useState<ApplyStatus>('idle');
 	const [storageError, setStorageError] = useState<string | null>(null);
 	const editorViewRef = useRef<EditorView | null>(null);
-	const autosave = useAutosave(jsonText, handleAutosave);
+	const [autosave, isSaved] = useAutosave(jsonText, handleAutosave);
 	const errors = useMemo(() => [...validationErrors, ...actionErrors], [validationErrors, actionErrors]);
 	const isEditorEmpty = jsonText.trim() === '';
 
@@ -96,6 +96,10 @@ function App() {
 				case 'APPLY_ERROR':
 					setActionErrors(msg.errors);
 					setApplyNotice(null);
+					break;
+
+				case 'SAVE_SUCCESS':
+					autosave.saveSucceeded();
 					break;
 
 				case 'SAVE_ERROR':
@@ -237,7 +241,7 @@ function App() {
 
 			{toast && <Toast key={toast.id} message={toast.message} />}
 
-			<Footer tokenCount={tokenCount} collectionCount={collectionCount} />
+			<Footer tokenCount={tokenCount} collectionCount={collectionCount} isSaved={isSaved && !isEditorEmpty} />
 			<ResizeHandle />
 		</div>
 	);

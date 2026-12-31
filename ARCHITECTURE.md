@@ -117,7 +117,7 @@ UI                          Plugin
 ├─ APPLY_TO_VARIABLES ─────>│
 │<──────────── APPLY_SUCCESS┤ (or APPLY_ERROR)
 │                           │
-├─ SAVE_JSON ──────────────>│ (autosave; answered only by SAVE_ERROR)
+├─ SAVE_JSON ──────────────>│ (autosave; answered by SAVE_SUCCESS or SAVE_ERROR)
 │                           │
 ├─ RENAME_VARIABLE ────────>│
 │<─────────── RENAME_SUCCESS┤ (or RENAME_ERROR; the JSON changes only after this)
@@ -139,6 +139,7 @@ UI                          Plugin
 - `IMPORT_ERROR` — import failed
 - `APPLY_SUCCESS` — variables updated
 - `APPLY_ERROR` — validation errors
+- `SAVE_SUCCESS` — the text is stored; the footer shows "Saved" once the newest text is
 - `SAVE_ERROR` — storage failed
 - `RENAME_SUCCESS` — the variable has the new name, or the token was never applied
 - `RENAME_ERROR` — Figma has another variable with that name, or refused
