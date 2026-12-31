@@ -37,6 +37,10 @@ const VALUE_COLUMN_MAX_WIDTH = '160px';
  */
 const DRAW_BEFORE_SCROLL = 'linear-gradient(transparent, transparent) fixed';
 
+/** The shape of IconChevronRightLarge24, so that the fold arrows match the other icons. */
+const CHEVRON_RIGHT =
+	"path('M10.1464 16.3536c-.19522-.1953-.19522-.5119 0-.7072L13.7929 12l-3.6465-3.64645c-.19522-.19526-.19522-.51184 0-.7071.1953-.19527.5119-.19527.7072 0l4 3.99995c.1952.1953.1952.5119 0 .7072l-4 4c-.1953.1952-.5119.1952-.7072 0')";
+
 const SELECTION = '.cm-selectionLayer .cm-selectionBackground';
 
 const layout = {
@@ -68,6 +72,24 @@ const layout = {
 	// The search panel is part of the window around the field, so it follows Figma's theme.
 	'.cm-panels': { backgroundColor: 'var(--figma-color-bg)', color: 'var(--figma-color-text)' },
 	'.cm-panels.cm-panels-top': { borderBottom: 'none' },
+};
+
+const folding = {
+	'.cm-foldGutter .cm-gutterElement': { display: 'flex', alignItems: 'center' },
+	// CodeMirror's arrows are characters, which each font draws at its own height.
+	'.cm-foldGutter span': { width: '16px', height: '16px', padding: '0', fontSize: '0' },
+	'.cm-foldGutter span::before': {
+		content: '""',
+		display: 'block',
+		width: '24px',
+		height: '24px',
+		// The icon's own empty edges would make the column wider.
+		margin: '-4px',
+		backgroundColor: 'currentColor',
+		clipPath: CHEVRON_RIGHT,
+	},
+	// The title is the only thing that tells the two arrows apart.
+	'.cm-foldGutter span[title="Fold line"]': { transform: 'rotate(90deg)' },
 };
 
 const tokens = {
@@ -152,4 +174,4 @@ const tooltips = {
 };
 
 /** The look of the JSON field, the same in Figma's light and dark themes. */
-export const editorTheme = EditorView.theme({ ...layout, ...tokens, ...values, ...tooltips }, { dark: true });
+export const editorTheme = EditorView.theme({ ...layout, ...folding, ...tokens, ...values, ...tooltips }, { dark: true });
