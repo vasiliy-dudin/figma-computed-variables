@@ -125,8 +125,3 @@ function narrowToCulprit(range: TextRange, culprit: string | undefined, jsonText
 export function escapeForJson(text: string): string {
 	return JSON.stringify(text).slice(1, -1);
 }
-
-/** Returns the 1-based line of a position. */
-export function lineNumberAt(jsonText: string, position: number): number {
-	return jsonText.slice(0, position).split('\n').length;
-}

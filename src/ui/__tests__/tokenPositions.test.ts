@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ValidationError } from '@core/types';
-import { createJsonSyntaxError, findPositions, lineNumberAt, locateError } from '../editor/tokenPositions';
+import { createJsonSyntaxError, findPositions, locateError } from '../editor/tokenPositions';
 
 const JSON_TEXT = JSON.stringify({
 	semantic: {
@@ -57,6 +57,6 @@ describe('locateError', () => {
 	it('points at a JSON syntax error on its line', () => {
 		const broken = '{\n  "a": 1\n  "b": 2\n}';
 		const range = locateError(createJsonSyntaxError(''), findPositions(broken), broken);
-		expect(range && lineNumberAt(broken, range.from)).toBe(3);
+		expect(range && broken.slice(0, range.from).split('\n')).toHaveLength(3);
 	});
 });
