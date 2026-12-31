@@ -46,6 +46,7 @@ src/
 │   ├── app.network.tsx   # Networker configuration
 │   ├── ui.ts             # UI initialization
 │   ├── autosave.ts       # When the editor text is saved (delay, retry after a failure)
+│   ├── useTokenStats.ts  # Token and collection counts for the footer
 │   ├── useAutosave.ts    # Connects autosave.ts to the editor text and window focus
 │   ├── editor/           # CodeMirror extensions and helpers
 │   │   ├── editorTheme.ts    # Editor colours, dark in both Figma themes

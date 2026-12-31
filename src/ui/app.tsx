@@ -21,16 +21,15 @@ import { createJsonSyntaxError } from "@ui/editor/tokenPositions";
 import type { RenameTarget } from "@ui/editor/tokenRename";
 import { useAutosave } from "@ui/useAutosave";
 import { useToast } from "@ui/useToast";
+import { useTokenStats } from "@ui/useTokenStats";
 import { validateText } from "@ui/validateText";
 import { generateExampleJSON } from "@core/constants";
 import type { ExampleOptions } from "@core/constants";
 import { STARTER_EXAMPLE } from "@core/starterExample";
-import { countTokens } from "@core/tokenUtils";
-import type { TokenJSON, ValidationError } from "@core/types";
+import type { ValidationError } from "@core/types";
 import { sendToPlugin, onPluginMessage } from "@ui/messaging";
 import type { ApplyStatus } from "@core/messages";
 
-const APPLIED_MESSAGE = 'Applied to Variables';
 const LOAD_ERROR_MESSAGE = 'Your saved JSON could not be opened. The next change you make here will replace it.';
 const SAVE_ERROR_MESSAGE = 'Your latest changes are not saved. Copy the JSON to keep it.';
 
@@ -41,8 +40,7 @@ function App() {
 	// What the last Apply or Import failed on. The cause may be in Figma, so Apply can be retried.
 	const [actionErrors, setActionErrors] = useState<ValidationError[]>([]);
 	const [applyNotice, setApplyNotice] = useState<ApplyNoticeContent | null>(null);
-	const [tokenCount, setTokenCount] = useState(0);
-	const [collectionCount, setCollectionCount] = useState(0);
+	const [tokenStats, updateStats] = useTokenStats();
 	// Set while the start screen is offered.
 	const [startVariableCount, setStartVariableCount] = useState<number | null>(null);
 	const [isStarterHintOpen, setIsStarterHintOpen] = useState(false);
@@ -55,7 +53,6 @@ function App() {
 	const errors = useMemo(() => [...validationErrors, ...actionErrors], [validationErrors, actionErrors]);
 	const isEditorEmpty = jsonText.trim() === '';
 
-	// Listen for messages from plugin
 	useEffect(() => {
 		return onPluginMessage((msg) => {
 			switch (msg.type) {
@@ -90,7 +87,7 @@ function App() {
 					setIsStarterHintOpen(false);
 					setActionErrors([]);
 					setApplyNotice(applyNoticeFor(msg.preservedComposedColors, msg.rejectedComposedColors));
-					showToast(APPLIED_MESSAGE);
+					showToast('Applied to Variables');
 					break;
 
 				case 'APPLY_ERROR':
@@ -118,7 +115,6 @@ function App() {
 		});
 	}, []);
 
-	// Validate JSON when it changes
 	useEffect(() => {
 		setActionErrors([]);
 		const { errors: textErrors, json } = validateText(jsonText);
@@ -131,11 +127,6 @@ function App() {
 	useEffect(() => {
 		if (!isEditorEmpty) setStartVariableCount(null);
 	}, [isEditorEmpty, startVariableCount]);
-
-	function updateStats(json: TokenJSON) {
-		setTokenCount(countTokens(json));
-		setCollectionCount(Object.keys(json).length);
-	}
 
 	function showActionError(message: string): void {
 		setActionErrors([{ collection: 'figma', token: '', errorType: 'schema', message }]);
@@ -241,7 +232,7 @@ function App() {
 
 			{toast && <Toast key={toast.id} message={toast.message} />}
 
-			<Footer tokenCount={tokenCount} collectionCount={collectionCount} isSaved={isSaved && !isEditorEmpty} />
+			<Footer {...tokenStats} isSaved={isSaved && !isEditorEmpty} />
 			<ResizeHandle />
 		</div>
 	);
