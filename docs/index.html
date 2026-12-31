@@ -3,8 +3,8 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Computed Variables — Figma Plugin</title>
-	<meta name="description" content="A Figma plugin for design tokens with formulas: math, color modifiers, and alias references evaluated and written to Figma Variables.">
+	<title>Computed Variables: Figma plugin</title>
+	<meta name="description" content="A Figma plugin that adds formulas to variables and design tokens: math, color functions and references to other tokens.">
 	<link rel="icon" href="logo.svg" type="image/svg+xml">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,28 +83,28 @@
 			<ul class="features">
 				<li>
 					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M5.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m.5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M16 8c0 3.15-1.866 2.585-3.567 2.07C11.42 9.763 10.465 9.473 10 10c-.603.683-.475 1.819-.351 2.92C9.826 14.495 9.996 16 8 16a8 8 0 1 1 8-8m-8 7c.611 0 .654-.171.655-.176.078-.146.124-.464.07-1.119-.014-.168-.037-.37-.061-.591-.052-.464-.112-1.005-.118-1.462-.01-.707.083-1.61.704-2.314.369-.417.845-.578 1.272-.618.404-.038.812.026 1.16.104.343.077.702.186 1.025.284l.028.008c.346.105.658.199.953.266.653.148.904.083.991.024C14.717 9.38 15 9.161 15 8a7 7 0 1 0-7 7"/></svg>
-					<h3>Modifies colors with functions</h3>
-					<p>Lighten, darken, shift hue, or change opacity right inside the token value</p>
+					<h3>Changes colors with functions</h3>
+					<p>Lighten or darken a color, shift its hue or change its opacity right in the token value</p>
 				</li>
 				<li>
 					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/></svg>
-					<h3>Evaluates math formulas</h3>
-					<p>Token values can reference other variables and use arithmetic: <code class="nowrap">"{spacing.base} * 2"</code></p>
+					<h3>Does the math</h3>
+					<p>Calculate a value from another token: <code class="nowrap">"{spacing.base} * 2"</code></p>
 				</li>
 				<li>
 					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="m2.244 13.081.943-2.803H6.66l.944 2.803H8.86L5.54 3.75H4.322L1 13.081zm2.7-7.923L6.34 9.314H3.51l1.4-4.156zm9.146 7.027h.035v.896h1.128V8.125c0-1.51-1.114-2.345-2.646-2.345-1.736 0-2.59.916-2.666 2.174h1.108c.068-.718.595-1.19 1.517-1.19.971 0 1.518.52 1.518 1.464v.731H12.19c-1.647.007-2.522.8-2.522 2.058 0 1.319.957 2.18 2.345 2.18 1.06 0 1.716-.43 2.078-1.011zm-1.763.035c-.752 0-1.456-.397-1.456-1.244 0-.65.424-1.115 1.408-1.115h1.805v.834c0 .896-.752 1.525-1.757 1.525"/></svg>
-					<h3>Concatenates text tokens</h3>
-					<p>Combine a variable reference with a static string: <code class="nowrap">"{font.family}, sans-serif"</code></p>
+					<h3>Joins text</h3>
+					<p>Add your own text to a token: <code class="nowrap">"{font.family}, sans-serif"</code></p>
 				</li>
 				<li>
 					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16"/></svg>
-					<h3>Adds OKLCH color support</h3>
-					<p>A perceptually uniform color space, so lightness steps stay consistent across every hue</p>
+					<h3>Supports OKLCH</h3>
+					<p>In this color format, equal lightness steps look equal to the eye, whatever the hue</p>
 				</li>
 				<li>
 					<svg viewBox="0 0 16 16" width="28" height="28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5"/></svg>
-					<h3>Imports existing Variables</h3>
-					<p>Reads existing Figma Variables and converts them to JSON, keeping all aliases</p>
+					<h3>Imports your variables</h3>
+					<p>Turns the variables you already have in Figma into JSON and keeps their aliases</p>
 				</li>
 			</ul>
 		</section>
@@ -114,24 +114,20 @@
 			<ol class="steps">
 				<li>
 					<h3>Get the JSON</h3>
-					<p>Start from scratch, or hit <em>Import from Variables</em> to convert existing Figma Variables to JSON in one click</p>
+					<p>Write it from scratch, or click <em>Import from Variables</em> to turn your Figma variables into JSON</p>
 				</li>
 				<li>
 					<h3>Add formulas</h3>
-					<p>Replace static values with formulas — manually or with an AI agent</p>
+					<p>Replace fixed values with formulas, by hand or with an AI agent</p>
 				</li>
 				<li>
 					<h3>Apply</h3>
-					<p>The plugin checks every formula and writes the results to Figma Variables</p>
+					<p>The plugin checks the formulas and writes the results to Figma Variables</p>
 				</li>
 			</ol>
 			<div class="note note-lime">
-				<h3>Recommendation: treat JSON file as the single source of truth</h3>
-				<ul>
-					<li>Store it on GitHub — versioned, reviewable, portable</li>
-					<li>Use the same file for Figma and your frontend token pipeline</li>
-					<li>Figma Variables become an output, not the source</li>
-				</ul>
+				<h3>Keep the JSON file as your source of truth</h3>
+				<p>Store it on GitHub, where you can review changes and go back to older versions. Your frontend can use the same file. Figma Variables are then just the output.</p>
 			</div>
 		</section>
 
@@ -173,7 +169,7 @@
 							<td><span class="swatch" style="background:rgba(0,102,255,0.05)"></span><code>rgba(0, 102, 255, 0.05)</code></td>
 						</tr>
 						<tr>
-							<th scope="row">Opacity, computed</th>
+							<th scope="row">Opacity with math</th>
 							<td><code>"alpha({color.primary}, 25% * 2)"</code></td>
 							<td><span class="swatch" style="background:rgba(0,102,255,0.5)"></span><code>rgba(0, 102, 255, 0.5)</code></td>
 						</tr>
@@ -220,15 +216,15 @@
 					</tbody>
 				</table>
 			</div>
-			<p class="text-muted">Here <code>spacing.base</code> is <code>8</code> and <code>opacity.subtle</code> is <code>0.05</code>. Amounts can also reference another token, e.g. <code>"alpha({color.primary}, {opacity.subtle})"</code>. That token can hold a percentage (<code>5%</code>) or a decimal (<code>0.05</code>); for <code>hueShift()</code>, just degrees. An amount can also be arithmetic, e.g. <code>"alpha({color.primary}, {opacity.hover} * 2)"</code> or <code>"hueShift({color.primary}, -{angle.accent})"</code>: each token is read as above, then the result is computed. Numbers in it may carry the function's unit (<code>50% / 2</code>); a single number still needs it.</p>
+			<p class="text-muted">In these examples, <code>spacing.base</code> is <code>8</code> and <code>opacity.subtle</code> is <code>0.05</code>.</p>
+			<p class="text-muted">The amount in a color function can be a number with a unit (<code>30%</code>, <code>30deg</code>), a token or math, such as <code class="nowrap">{opacity.hover} * 2</code>. An amount token can hold <code>5%</code> or <code>0.05</code>, and for <code>hueShift()</code> it holds degrees. In math, you can leave units out.</p>
 			<div class="note note-violet">
 				<h3><code>alpha()</code> stays linked in Figma</h3>
+				<p><code>"alpha({color.primary}, 50%)"</code> becomes a reference to <code>color/primary</code> at 50% opacity, so it follows the base color. To link the opacity token too, give it <code>"$scope": "COLOR_OPACITY"</code> and write <code>60</code> for 60%, as Figma does.</p>
 				<ul>
-					<li><code>"alpha({color.primary}, 50%)"</code> becomes a Figma variable that references <code>color/primary</code> with 50% opacity — change the base colour in Figma and every <code>alpha()</code> colour follows.</li>
-					<li>When the opacity comes from a token, the variable references that token's variable too. In Figma, opacity variables hold a percentage: <code>60</code> means 60%. Give such tokens the <code>"$scope": "COLOR_OPACITY"</code> so the plugin reads <code>60</code> the same way.</li>
-					<li><code>alpha()</code> of an <code>alpha()</code> colour stays linked too: with <code>glass</code> = <code>"alpha({color.brand}, 50%)"</code>, <code>"alpha({color.glass}, 50%)"</code> becomes a reference to <code>color/brand</code> at 25%. After an Import the JSON names <code>color.brand</code> directly.</li>
-					<li>With a computed amount, such as <code>"alpha({color.primary}, {opacity.hover} * 2)"</code>, the variable still references <code>color/primary</code>, but its opacity is the computed number: Figma cannot multiply, so the link to <code>opacity.hover</code> is not kept.</li>
-					<li>Over a colour with its own transparency, such as <code>#0066FF80</code>, <code>alpha()</code> writes a fixed colour, as before: there is no opaque variable to reference, and Figma would replace the colour's transparency where <code>alpha()</code> multiplies it.</li>
+					<li>Nested <code>alpha()</code> links to the original color and multiplies the opacities: 50% of 50% is 25%. Import brings it back in this short form.</li>
+					<li>Opacity with math is saved as a number, because Figma can't multiply. The color stays linked.</li>
+					<li>A base color with its own transparency, such as <code>#0066FF80</code>, gives a fixed color with no link.</li>
 				</ul>
 			</div>
 			<h3 class="subheading">Accepted color formats</h3>
@@ -267,8 +263,8 @@
 		<section id="excluding" class="panel panel-dark">
 			<div class="excluding-text">
 				<h2>Excluding tokens</h2>
-				<p>Prefix any key with <code>_</code> to exclude it from being applied to Figma Variables. Works at any nesting level: collection, group, or individual token.</p>
-				<p class="text-muted"><code>_base</code> is a helper — it is not created as a Figma Variable. <code>xs</code>–<code>xl</code> are applied with their computed values.</p>
+				<p>Start a name with <code>_</code>, and the plugin won't add it to Figma Variables. This works for a collection, a group or a single token.</p>
+				<p class="text-muted">Here <code>_base</code> is only a helper. The sizes from <code>xs</code> to <code>xl</code> become variables with computed values.</p>
 			</div>
 			<pre class="excluding-code"><code>{
   <span class="j-name">"spacing"</span>: {
@@ -311,7 +307,7 @@
 						<h3>Figma Variables</h3>
 					</div>
 					<div id="vars-panel"></div>
-					<p class="text-muted"><code>angle._accent</code> does not become a variable: its name starts with <code>_</code>.</p>
+					<p class="text-muted"><code>angle._accent</code> has no variable because its name starts with <code>_</code>.</p>
 				</div>
 			</div>
 		</section>

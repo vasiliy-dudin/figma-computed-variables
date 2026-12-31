@@ -63,6 +63,10 @@
 }
 .note-lime { background: var(--lime-pale); }
 .note-violet { background: var(--violet-pale); }
+.note p {
+	max-width: 74ch;
+	margin-top: 12px;
+}
 .note ul {
 	display: flex;
 	flex-direction: column;
@@ -70,9 +74,6 @@
 	max-width: 74ch;
 	margin-top: 12px;
 	padding-left: 22px;
-}
-.note-violet ul {
-	gap: 12px;
 }
 
 /* ── Tables ────────────────────────────────────────────────── */
