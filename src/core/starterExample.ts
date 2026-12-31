@@ -28,6 +28,11 @@ export function createStarterExample({ modeCount, includeDescription, includeSco
 					$value: value('lighten({color.primary}, 12%)', 'lighten({color.primary}, 8%)'),
 					...optionalFields('Main brand color under the pointer', 'ALL_FILLS'),
 				},
+				success: {
+					$type: 'color',
+					$value: value('oklch(0.6 0.15 150)', 'oklch(0.75 0.15 150)'),
+					...optionalFields('Something went well', 'ALL_FILLS'),
+				},
 			},
 			spacing: {
 				base: { $type: 'number', $value: value(8, 12), ...optionalFields('Every other space is counted from it', 'GAP') },
